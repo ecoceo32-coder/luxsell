@@ -1,24 +1,24 @@
 /* =========================================================
    LUXSELL — 럭셀 명품 매입 게이트웨이
-   UI interactions + demo receipt issuance
+   UI interactions + live intake (Google Apps Script)
    ========================================================= */
 (function () {
   "use strict";
 
   /* ---------------------------------------------------------
-     백엔드 연동 포인트
+     백엔드 연동 (Google Apps Script 웹앱 · 운영 모드)
      ---------------------------------------------------------
-     현재는 시연(Demo) 모드로, 접수번호를 브라우저에서 발급하고
-     실제 데이터는 외부로 전송하지 않습니다.
-     정식 오픈 시 Google Apps Script 웹앱(doPost) 배포 후
-     아래 SUBMIT_ENDPOINT 에 웹앱 URL을 입력하면
-     접수 데이터가 JSON으로 전송됩니다.
-       예) "https://script.google.com/macros/s/AKfycb.../exec"
-     서버 응답(JSON)에 { ok: true, receiptNo: "LX-2026-0001" }
-     형태가 오면 그 번호를 우선 사용합니다.
+     접수·희망가 알림 데이터는 아래 웹앱(doPost)으로 JSON 전송됩니다.
+       · 매입 접수: 사진을 Canvas로 최대 변 1600px · JPEG 0.82로
+         압축해 base64로 함께 전송 → Google 드라이브 사진 폴더 저장,
+         Google 시트 접수 행 추가, 접수번호 LX-2026-XXXX 발급,
+         신청자 확인 메일 + 관리자 알림 메일 발송
+       · 희망가 알림: 시트에 신청 행 추가 + 신청자 확인 메일 발송
+     서버 응답(JSON)의 { ok: true, receiptNo: "LX-2026-0001" }를
+     사용해 접수 완료 화면에 표시합니다.
   --------------------------------------------------------- */
-  var SUBMIT_ENDPOINT = ""; // TODO: Apps Script 웹앱 배포 후 URL 입력
-  var ALERT_ENDPOINT = ""; // TODO: 희망가 알림 Apps Script 웹앱 배포 후 URL 입력
+  var SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbxsS5ytgZIkLweVU4iM_Sn3TGtaiCSxvhnxv-HPtXxdKP2hmq7QnQ3xD0gWYl88wr-eNA/exec";
+  var ALERT_ENDPOINT = "https://script.google.com/macros/s/AKfycbxsS5ytgZIkLweVU4iM_Sn3TGtaiCSxvhnxv-HPtXxdKP2hmq7QnQ3xD0gWYl88wr-eNA/exec";
 
   var doc = document;
 
@@ -215,6 +215,71 @@
     return "LX-" + year + "-" + padded;
   }
 
+  /* ---------- 사진 자동 압축 (최대 변 1600px · JPEG 0.82) ---------- */
+  var PHOTO_MAX_SIDE = 1600;
+  var PHOTO_JPEG_QUALITY = 0.82;
+  var PHOTO_RAW_FALLBACK_MAX = 4 * 1024 * 1024;
+
+  function fileToDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || "")); };
+      reader.onerror = function () { reject(new Error("read")); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(dataUrl) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error("decode")); };
+      img.src = dataUrl;
+    });
+  }
+
+  function compressPhoto(file) {
+    return fileToDataUrl(file).then(function (src) {
+      return loadImage(src).then(function (img) {
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+        if (!w || !h) throw new Error("size");
+        var scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        var canvas = doc.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var out = canvas.toDataURL("image/jpeg", PHOTO_JPEG_QUALITY);
+        var b64 = out.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, "");
+        if (!b64) throw new Error("encode");
+        return { name: file.name, type: "image/jpeg", data: b64 };
+      }).catch(function () {
+        // 브라우저가 디코딩하지 못하는 형식(예: HEIC)은 작은 파일일 때만 원본 그대로 전송
+        if (file.size <= PHOTO_RAW_FALLBACK_MAX) {
+          var m = src.match(/^data:([^;]+);base64,(.*)$/);
+          if (m) return { name: file.name, type: m[1], data: m[2] };
+        }
+        throw new Error("photo");
+      });
+    });
+  }
+
+  function compressPhotos(files) {
+    var out = [];
+    return files.reduce(function (chain, file) {
+      return chain.then(function () {
+        return compressPhoto(file).then(function (item) {
+          out.push(item);
+        }).catch(function () {});
+      });
+    }, Promise.resolve()).then(function () { return out; });
+  }
+
   /* ---------- 폼 검증 & 제출 ---------- */
   var form = doc.getElementById("apply-form");
   var errorBox = doc.getElementById("form-error");
@@ -310,6 +375,7 @@
       if (!consent.checked) { return showError("개인정보 수집·이용에 동의해 주세요.", consent); }
 
       var payload = {
+        type: "application",
         category: category.value,
         brand: brand.value.trim(),
         purchased: purchased.value.trim(),
@@ -344,22 +410,38 @@
       }
 
       if (SUBMIT_ENDPOINT) {
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "접수 중..."; }
-        fetch(SUBMIT_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        })
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "사진 준비 중..."; }
+        compressPhotos(selectedFiles)
+          .then(function (photos) {
+            if (!photos.length) {
+              var pe = new Error("empty");
+              pe.userMessage = "사진을 읽을 수 없습니다. 다른 사진으로 다시 시도해 주세요.";
+              throw pe;
+            }
+            payload.photos = photos;
+            payload.photoCount = photos.length;
+            if (submitBtn) submitBtn.textContent = "접수 중...";
+            return fetch(SUBMIT_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            });
+          })
           .then(function (res) { return res.json(); })
           .then(function (json) {
-            var no = (json && json.receiptNo) ? json.receiptNo : nextReceiptNo();
-            finish(no);
+            if (!json || !json.ok || !json.receiptNo) {
+              var se = new Error("server");
+              se.userMessage = (json && json.error) ? json.error : "";
+              throw se;
+            }
+            finish(json.receiptNo);
             form.reset();
             selectedFiles = [];
             renderPreview();
+            estApplied = false;
           })
-          .catch(function () {
-            showError("접수 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+          .catch(function (err) {
+            showError((err && err.userMessage) || "접수 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.");
           })
           .finally(function () {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "무료 매입 접수하기"; }
@@ -978,7 +1060,7 @@
             + " · 이메일: " + payload.email;
           var p2 = doc.createElement("p");
           p2.className = "alert-success-note";
-          p2.textContent = "시연 모드 — 이 브라우저에만 저장되었으며 외부로 전송되지 않았습니다. 정식 오픈 후 희망 가격대에 도달하면 메일로 안내드립니다.";
+          p2.textContent = "희망 가격대에 도달하면 입력하신 이메일로 안내드립니다. 수신 해지를 원하시면 info@luxsell.kr로 요청해 주세요.";
           alertSuccess.appendChild(strong);
           alertSuccess.appendChild(p1);
           alertSuccess.appendChild(p2);
@@ -996,9 +1078,16 @@
           body: JSON.stringify(payload)
         })
           .then(function (res) { return res.json(); })
-          .then(function () { succeed(); })
-          .catch(function () {
-            if (alertError) { alertError.textContent = "알림 신청 전송에 실패했습니다. 잠시 후 다시 시도해 주세요."; alertError.hidden = false; }
+          .then(function (json) {
+            if (!json || !json.ok) {
+              var se = new Error("server");
+              se.userMessage = (json && json.error) ? json.error : "";
+              throw se;
+            }
+            succeed();
+          })
+          .catch(function (err) {
+            if (alertError) { alertError.textContent = (err && err.userMessage) || "알림 신청 전송에 실패했습니다. 잠시 후 다시 시도해 주세요."; alertError.hidden = false; }
           })
           .finally(function () {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "알림 신청하기"; }
