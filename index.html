@@ -74,6 +74,21 @@
       <a href="#process">이용 방법</a>
       <a href="#apply">매입 신청</a>
     </nav>
+    <div class="lang-switch" id="lang-switch">
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="언어 선택 (현재 한국어)">
+        <svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M4.6 7.5h14.8"></path><path d="M4.6 16.5h14.8"></path></svg>
+        <span class="lang-current" id="lang-current">KO</span>
+        <svg class="lang-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg>
+      </button>
+      <div class="lang-menu" id="lang-menu" role="menu" aria-labelledby="lang-toggle" hidden>
+        <button class="lang-option is-current" type="button" role="menuitemradio" aria-checked="true" data-lang="KO" data-lang-name="한국어"><span class="lang-opt-code">KO</span> · 한국어 <span class="lang-opt-state">(운영중)</span></button>
+        <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" data-lang="EN" data-lang-name="English"><span class="lang-opt-code">EN</span> · English <span class="lang-opt-state">(준비중)</span></button>
+        <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" data-lang="JA" data-lang-name="日本語"><span class="lang-opt-code">JA</span> · 日本語 <span class="lang-opt-state">(준비중)</span></button>
+        <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" data-lang="FR" data-lang-name="Français"><span class="lang-opt-code">FR</span> · Français <span class="lang-opt-state">(준비중)</span></button>
+        <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" data-lang="DE" data-lang-name="Deutsch"><span class="lang-opt-code">DE</span> · Deutsch <span class="lang-opt-state">(준비중)</span></button>
+        <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" data-lang="IT" data-lang-name="Italiano"><span class="lang-opt-code">IT</span> · Italiano <span class="lang-opt-state">(준비중)</span></button>
+      </div>
+    </div>
     <a class="btn btn-primary btn-header" href="#apply">무료 견적 신청</a>
     <button class="nav-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
       <span></span><span></span>
@@ -816,6 +831,13 @@
       <button class="btn btn-ghost" type="button" id="new-apply">새 접수 작성</button>
     </div>
   </div>
+</div>
+
+<!-- 글로벌 버전 안내 토스트 -->
+<div class="lang-toast" id="lang-toast" role="status" aria-live="polite" hidden>
+  <svg class="lang-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M4.6 7.5h14.8"></path><path d="M4.6 16.5h14.8"></path></svg>
+  <p class="lang-toast-text" id="lang-toast-text"></p>
+  <button class="lang-toast-close" type="button" id="lang-toast-close" aria-label="안내 닫기"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5"></path></svg></button>
 </div>
 
 <script src="script.js"></script>

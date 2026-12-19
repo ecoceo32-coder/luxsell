@@ -67,6 +67,67 @@
     });
   }
 
+  /* ---------- 6개국 언어 선택 (EN·JA·FR·DE·IT 준비중 안내) ---------- */
+  var langSwitch = doc.getElementById("lang-switch");
+  var langToggle = doc.getElementById("lang-toggle");
+  var langMenu = doc.getElementById("lang-menu");
+  var langToast = doc.getElementById("lang-toast");
+  var langToastText = doc.getElementById("lang-toast-text");
+  var langToastClose = doc.getElementById("lang-toast-close");
+  var langToastTimer = null;
+
+  function hideLangToast() {
+    if (langToast) langToast.hidden = true;
+    if (langToastTimer) { window.clearTimeout(langToastTimer); langToastTimer = null; }
+  }
+  function showLangToast(message) {
+    if (!langToast || !langToastText) return;
+    langToastText.textContent = message;
+    langToast.hidden = false;
+    if (langToastTimer) window.clearTimeout(langToastTimer);
+    langToastTimer = window.setTimeout(hideLangToast, 5000);
+  }
+  function closeLangMenu(returnFocus) {
+    if (!langSwitch || !langToggle || !langMenu) return;
+    langSwitch.classList.remove("open");
+    langToggle.setAttribute("aria-expanded", "false");
+    langMenu.hidden = true;
+    if (returnFocus) langToggle.focus();
+  }
+  function openLangMenu() {
+    if (!langSwitch || !langToggle || !langMenu) return;
+    langSwitch.classList.add("open");
+    langToggle.setAttribute("aria-expanded", "true");
+    langMenu.hidden = false;
+  }
+  if (langSwitch && langToggle && langMenu) {
+    langToggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (langSwitch.classList.contains("open")) closeLangMenu(false);
+      else openLangMenu();
+    });
+    langMenu.addEventListener("click", function (e) {
+      var option = e.target.closest(".lang-option");
+      if (!option) return;
+      var code = option.getAttribute("data-lang");
+      var name = option.getAttribute("data-lang-name");
+      closeLangMenu(false);
+      if (code && code !== "KO") {
+        showLangToast("글로벌 버전(" + name + ") 순차 오픈 예정입니다. 현재는 한국어 버전으로 접수 가능합니다.");
+      }
+    });
+    doc.addEventListener("click", function (e) {
+      if (!langSwitch.classList.contains("open")) return;
+      if (!langSwitch.contains(e.target)) closeLangMenu(false);
+    });
+    doc.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && langSwitch.classList.contains("open")) closeLangMenu(true);
+    });
+  }
+  if (langToastClose) {
+    langToastClose.addEventListener("click", hideLangToast);
+  }
+
   /* ---------- 스크롤 등장 애니메이션 ---------- */
   var revealEls = Array.prototype.slice.call(doc.querySelectorAll(".reveal"));
   if ("IntersectionObserver" in window && revealEls.length) {
