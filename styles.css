@@ -1434,3 +1434,594 @@ button { font-family: inherit; }
   .legal-table th, .legal-table td { padding: 10px 12px; font-size: 13px; }
   .legal-contact li { flex-direction: column; gap: 0; }
 }
+
+/* =========================================================
+   V3 성장 기능 — 시세 조회기 · 실수령액 계산기 · 현황판 · 희망가 알림
+   ========================================================= */
+
+[hidden] { display: none !important; }
+
+/* ---------- Header nav (v3 메뉴 6개 대응) ---------- */
+.nav { gap: 26px; }
+.nav a { white-space: nowrap; }
+
+/* ---------- Hero : 무료 시세 조회기 ---------- */
+.estimator-wrap { position: relative; z-index: 3; padding-bottom: 72px; }
+.estimator {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  box-shadow: var(--shadow-soft);
+  padding: 32px 40px 34px;
+}
+.estimator-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 24px;
+}
+.estimator-head .eyebrow { margin-bottom: 10px; }
+.estimator-title {
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+.estimator-title .serif { color: var(--gold-deep); font-weight: 600; }
+.estimator-lead {
+  max-width: 350px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.est-grid { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 14px 16px; }
+.est-grid .field label,
+.est-custom label { font-size: 12.5px; color: var(--ink-soft); }
+.est-grid .field select { height: 48px; font-size: 14.5px; }
+.field.est-custom { margin-top: 14px; }
+.field.est-custom input { height: 48px; font-size: 14.5px; }
+.field select:disabled { background: var(--ivory); color: #A3A8B3; cursor: not-allowed; }
+
+.est-opts {
+  display: grid;
+  grid-template-columns: 1.5fr 0.85fr auto;
+  gap: 14px 16px;
+  align-items: end;
+  margin-top: 16px;
+}
+.est-opt { display: flex; flex-direction: column; gap: 8px; }
+.est-opt-label { font-size: 12.5px; color: var(--ink-soft); }
+
+.seg {
+  display: flex;
+  height: 48px;
+  border: 1px solid #D9D5CC;
+  border-radius: var(--radius);
+  background: var(--white);
+  overflow: hidden;
+}
+.seg label {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-left: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: background-color .2s var(--ease), color .2s var(--ease);
+}
+.seg label:first-child { border-left: none; }
+.seg label:hover { color: var(--ink); }
+.seg label.is-active { background: var(--ink); color: var(--white); }
+.seg label:focus-within { box-shadow: inset 0 0 0 2px rgba(168, 132, 74, 0.55); }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+
+.est-submit { height: 48px; padding: 0 26px; }
+.est-msg { margin-top: 12px; font-size: 13px; color: #8E3220; line-height: 1.6; }
+
+.est-result {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px 32px;
+  align-items: center;
+}
+.est-result-kicker {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.est-result-range {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.est-result-meta { margin-top: 6px; font-size: 13.5px; color: var(--ink-soft); }
+.est-disclaimer { margin-top: 8px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.6; }
+.est-result-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: right; }
+.est-result-hint { font-size: 12px; color: var(--ink-muted); max-width: 270px; line-height: 1.6; }
+
+/* 시세 자동 채움 하이라이트 */
+.field input.is-autofilled,
+.field select.is-autofilled {
+  border-color: var(--gold);
+  background: #FBF7EF;
+  box-shadow: 0 0 0 3px rgba(168, 132, 74, 0.16);
+}
+.apply-prefill {
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  background: #FBF7EF;
+  border: 1px solid #E8DCC4;
+  border-left: 3px solid var(--gold);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+/* ---------- 2) 실수령액 계산기 ---------- */
+.calculator { background: var(--ivory-deep); }
+.calculator .section-head { max-width: 900px; }
+.calc-shell { border-top: 1px solid var(--ink); padding-top: 44px; }
+.calc-controls {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 36px 56px;
+  margin-bottom: 40px;
+}
+.calc-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--gold-deep);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.calc-amount-row { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.calc-amount-input { width: 200px; flex: 0 0 auto; }
+.calc-amount-input input {
+  width: 100%;
+  height: 52px;
+  padding: 0 58px 0 16px !important;
+  border: 1px solid #D9D5CC;
+  border-radius: var(--radius);
+  background: var(--white);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.calc-amount-input input::-webkit-outer-spin-button,
+.calc-amount-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.calc-amount-input input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(168, 132, 74, 0.14);
+}
+.calc-amount-input span { right: 16px; font-size: 13px; }
+.calc-amount-hint { font-size: 12.5px; color: var(--ink-muted); }
+
+.calc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  margin: 8px 0 0;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--gold) 0%, var(--gold) var(--fill, 15.25%), #DCD7CD var(--fill, 15.25%), #DCD7CD 100%);
+  outline: none;
+  cursor: pointer;
+}
+.calc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--gold);
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.18);
+  cursor: pointer;
+}
+.calc-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--gold);
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.18);
+  cursor: pointer;
+}
+.calc-range:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+.calc-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+.calc-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.calc-quick button {
+  padding: 6px 13px;
+  border: 1px solid #D5CFC4;
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.calc-quick button:hover { border-color: var(--gold); color: var(--gold-deep); }
+
+.calc-types { display: flex; flex-wrap: wrap; gap: 8px; }
+.calc-type {
+  padding: 11px 16px;
+  border: 1px solid #CFC9BD;
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.calc-type:hover { border-color: var(--gold); color: var(--gold-deep); }
+.calc-type.is-active { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.calc-type-note { margin-top: 16px; font-size: 13px; color: var(--ink-soft); line-height: 1.7; }
+.calc-type-note strong { color: var(--gold-deep); font-weight: 600; }
+
+.calc-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.calc-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 32px 34px 30px;
+  display: flex;
+  flex-direction: column;
+}
+.calc-card-direct {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.calc-card-direct::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; right: 0;
+  height: 3px;
+  background: var(--gold);
+}
+.calc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.calc-card-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.calc-card-tag {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+  padding: 4px 9px;
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+.calc-card-direct .calc-card-tag { color: var(--gold-soft); border-color: rgba(201, 176, 138, 0.45); }
+.calc-card-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+}
+.calc-card-direct .calc-card-label { color: var(--gold-soft); }
+.calc-net {
+  font-family: var(--serif);
+  font-size: clamp(34px, 3.6vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: 6px;
+}
+.calc-rows { margin-top: 22px; border-top: 1px solid var(--line); }
+.calc-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.calc-rows dt { color: var(--ink-muted); flex: 0 0 auto; }
+.calc-rows dd { color: var(--ink); font-weight: 500; text-align: right; }
+.calc-card-direct .calc-rows { border-top-color: rgba(255, 255, 255, 0.16); }
+.calc-card-direct .calc-rows > div { border-bottom-color: rgba(255, 255, 255, 0.14); }
+.calc-card-direct .calc-rows dt { color: rgba(255, 255, 255, 0.6); }
+.calc-card-direct .calc-rows dd { color: var(--white); }
+.calc-card-desc { margin-top: 18px; font-size: 12.5px; line-height: 1.7; color: var(--ink-muted); }
+.calc-card-direct .calc-card-desc { color: rgba(255, 255, 255, 0.62); }
+
+.calc-gap {
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.calc-note { margin-top: 16px; font-size: 12px; color: var(--ink-muted); line-height: 1.75; }
+.calc-note strong { color: var(--ink-soft); font-weight: 600; }
+
+/* ---------- 4) 익명 매입 성사 현황판 ---------- */
+.board { background: var(--white); }
+.board-panel {
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--ink);
+  background: var(--white);
+  padding-bottom: 16px;
+}
+.board-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  flex-wrap: wrap;
+  padding: 18px 26px;
+  border-bottom: 1px solid var(--line);
+}
+.board-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.board-tab {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.board-tab:hover { border-color: var(--gold); color: var(--gold-deep); }
+.board-tab.is-active { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.board-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gold-deep);
+  background: #F4EEE2;
+  border: 1px solid #E8DCC4;
+  padding: 7px 12px;
+  border-radius: var(--radius);
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+.board-demo-badge::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex: 0 0 auto;
+}
+
+.board-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.board-table thead th {
+  padding: 13px 26px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.board-table tbody td {
+  padding: 17px 26px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-soft);
+  vertical-align: middle;
+  line-height: 1.5;
+}
+.board-table tbody tr:hover td { background: #FBFAF7; }
+.board-no {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--gold-deep);
+  white-space: nowrap;
+}
+.board-cat {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+.board-item { display: block; font-size: 14.5px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+.board-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.board-status i { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; background: currentColor; }
+.status-done { color: var(--gold-deep); background: #F4EEE2; border: 1px solid #E8DCC4; }
+.status-info { color: var(--ink-soft); background: var(--ivory); border: 1px solid var(--line); }
+.status-wait { color: var(--ink-muted); background: var(--white); border: 1px solid var(--line); }
+.board-amount {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.board-count { padding: 14px 26px 0; font-size: 12px; color: var(--ink-muted); text-align: right; }
+
+/* ---------- 5) 희망가 알림 ---------- */
+.alert { background: var(--white); }
+.alert-layout {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 64px;
+  align-items: center;
+}
+.alert-copy .section-desc { max-width: 480px; }
+.alert-points { margin-top: 32px; border-top: 1px solid var(--ink); }
+.alert-points li {
+  position: relative;
+  padding: 16px 0 16px 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.alert-points li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 24px;
+  width: 8px; height: 1px;
+  background: var(--gold);
+}
+.alert-points strong { color: var(--ink); font-weight: 600; }
+.alert-form {
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
+  padding: 38px 40px 34px;
+  box-shadow: var(--shadow-soft);
+}
+.alert-form .field { margin-bottom: 20px; }
+.alert-form .field-consent { margin-bottom: 18px; }
+.alert-success {
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: #FBF7EF;
+  border: 1px solid #E8DCC4;
+  border-left: 3px solid var(--gold);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.alert-success strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 4px; }
+.alert-success p { margin-top: 3px; }
+.alert-success-note { font-size: 12px; color: var(--ink-muted); }
+
+/* ---------- V3 Responsive ---------- */
+@media (max-width: 1080px) {
+  .nav { gap: 18px; }
+  .nav a { font-size: 14px; }
+  .header-inner { gap: 22px; }
+  .btn-header { padding: 11px 16px; font-size: 13px; }
+  .calc-controls { gap: 30px 40px; }
+}
+
+@media (max-width: 900px) {
+  .estimator { padding: 28px 28px 30px; }
+  .estimator-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .estimator-lead { text-align: left; max-width: 520px; }
+  .est-grid { grid-template-columns: 1fr 1fr; }
+  .est-grid .field:nth-child(3) { grid-column: 1 / -1; }
+  .est-opts { grid-template-columns: 1fr 1fr; }
+  .est-submit { grid-column: 1 / -1; }
+  .est-result { grid-template-columns: 1fr; }
+  .est-result-cta { align-items: flex-start; text-align: left; }
+  .est-result-hint { max-width: none; }
+  .calc-controls { grid-template-columns: 1fr; gap: 28px; }
+  .alert-layout { grid-template-columns: 1fr; gap: 40px; }
+}
+
+@media (max-width: 640px) {
+  .estimator-wrap { padding-bottom: 44px; }
+  .estimator { padding: 22px 20px 24px; }
+  .est-grid { grid-template-columns: 1fr; }
+  .est-grid .field:nth-child(3) { grid-column: auto; }
+  .est-opts { grid-template-columns: 1fr; }
+  .est-opts .seg { height: 46px; }
+  .est-opts .seg label { font-size: 12px; }
+  .est-submit { width: 100%; }
+  .est-result-range { font-size: 30px; }
+  .est-result-cta .btn { width: 100%; }
+
+  .calc-shell { padding-top: 28px; }
+  .calc-amount-input { width: 170px; }
+  .calc-cards { grid-template-columns: 1fr; gap: 14px; }
+  .calc-card { padding: 26px 22px 24px; }
+  .calc-type { padding: 10px 12px; font-size: 12.5px; }
+  .calc-gap { font-size: 12.5px; padding: 14px 16px; }
+
+  .board-bar { padding: 16px 16px; gap: 12px; }
+  .board-demo-badge { font-size: 11px; line-height: 1.5; }
+  .board-table thead { display: none; }
+  .board-table,
+  .board-table tbody,
+  .board-table tr,
+  .board-table td { display: block; width: 100%; }
+  .board-table tbody tr { padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .board-table tbody tr:hover td { background: transparent; }
+  .board-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    padding: 5px 0;
+    border-bottom: none;
+    text-align: right;
+  }
+  .board-table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    text-align: left;
+  }
+  .board-itemwrap { display: flex; flex-direction: column; align-items: flex-end; }
+  .board-cat { margin-bottom: 2px; }
+  .board-count { padding: 12px 18px 0; }
+
+  .alert-form { padding: 26px 20px 24px; }
+  .alert-points li { font-size: 13.5px; }
+}
+
+/* ---------- V3 Hero 조정 : 시세 조회기가 첫 화면에 자연스럽게 이어지도록 ---------- */
+@media (min-width: 901px) {
+  .hero-grid { padding-top: 64px; padding-bottom: 52px; min-height: 600px; }
+}

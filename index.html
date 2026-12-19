@@ -66,9 +66,11 @@
       <span class="brand-sub">명품 매입 게이트웨이</span>
     </a>
     <nav class="nav" id="primary-nav" aria-label="주요 메뉴">
+      <a href="#estimator">시세 조회</a>
+      <a href="#calculator">실수령액 계산기</a>
+      <a href="#board">매입 현황</a>
+      <a href="#alert">희망가 알림</a>
       <a href="#process">이용 방법</a>
-      <a href="#items">매입 가능 품목</a>
-      <a href="#trust">안심 기준</a>
       <a href="#apply">매입 신청</a>
     </nav>
     <a class="btn btn-primary btn-header" href="#apply">무료 견적 신청</a>
@@ -94,7 +96,7 @@
         </p>
         <div class="hero-actions reveal">
           <a class="btn btn-primary btn-lg" href="#apply">무료 매입 접수하기</a>
-          <a class="btn btn-ghost btn-lg" href="#process">4단계 프로세스 보기</a>
+          <a class="btn btn-ghost btn-lg" href="#estimator">내 명품 시세 조회하기</a>
         </div>
         <ul class="hero-points reveal" aria-label="핵심 안내">
           <li><strong>0원</strong><span>선결제 &middot; 감정비</span></li>
@@ -116,6 +118,99 @@
       </div>
     </div>
 
+    <!-- HERO ESTIMATOR : 내 명품 지금 얼마? -->
+    <div class="wrap estimator-wrap reveal" id="estimator">
+      <div class="estimator">
+        <div class="estimator-head">
+          <div>
+            <p class="eyebrow">FREE PRICE CHECK</p>
+            <h2 class="estimator-title">내 명품 <span class="serif">지금 얼마?</span></h2>
+          </div>
+          <p class="estimator-lead">브랜드와 모델을 고르면 참고 매입 시세를 바로 보여 드립니다. 회원가입 없이 무료입니다.</p>
+        </div>
+
+        <form class="est-form" id="estimator-form" novalidate>
+          <div class="est-grid">
+            <div class="field">
+              <label for="est-brand">브랜드</label>
+              <div class="select-wrap">
+                <select id="est-brand" name="est-brand" required>
+                  <option value="" disabled selected>브랜드 선택</option>
+                  <option value="샤넬">샤넬</option>
+                  <option value="에르메스">에르메스</option>
+                  <option value="루이비통">루이비통</option>
+                  <option value="디올">디올</option>
+                  <option value="롤렉스">롤렉스</option>
+                  <option value="까르티에">까르티에</option>
+                  <option value="불가리">불가리</option>
+                  <option value="반클리프">반클리프</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="est-category">품목</label>
+              <div class="select-wrap">
+                <select id="est-category" name="est-category" required>
+                  <option value="" disabled selected>품목 선택</option>
+                  <option value="bag">가방 · 지갑</option>
+                  <option value="watch">럭셔리 시계</option>
+                  <option value="jewelry">파인 주얼리</option>
+                  <option value="apparel">의류 · 액세서리</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="est-model">모델 · 라인</label>
+              <div class="select-wrap">
+                <select id="est-model" name="est-model" required disabled>
+                  <option value="" disabled selected>브랜드를 먼저 선택해 주세요</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field est-custom" id="est-custom-field" hidden>
+            <label for="est-model-custom">모델 · 라인 직접 입력 <span class="opt">선택</span></label>
+            <input type="text" id="est-model-custom" name="est-model-custom" placeholder="예: 클래식 플랩 미디움 25" autocomplete="off">
+          </div>
+
+          <div class="est-opts">
+            <div class="est-opt">
+              <span class="est-opt-label" id="est-cond-label">컨디션</span>
+              <div class="seg" role="radiogroup" aria-labelledby="est-cond-label">
+                <label><input type="radio" name="est-condition" value="S"><span>S 미사용급</span></label>
+                <label class="is-active"><input type="radio" name="est-condition" value="A" checked><span>A 사용감 적음</span></label>
+                <label><input type="radio" name="est-condition" value="B"><span>B 생활기스</span></label>
+              </div>
+            </div>
+            <div class="est-opt">
+              <span class="est-opt-label" id="est-guar-label">개런티카드</span>
+              <div class="seg" role="radiogroup" aria-labelledby="est-guar-label">
+                <label class="is-active"><input type="radio" name="est-guarantee" value="y" checked><span>있음</span></label>
+                <label><input type="radio" name="est-guarantee" value="n"><span>없음</span></label>
+              </div>
+            </div>
+            <button class="btn btn-primary est-submit" type="submit" id="est-submit">예상 시세 확인</button>
+          </div>
+          <p class="est-msg" id="est-msg" role="alert" hidden></p>
+        </form>
+
+        <div class="est-result" id="est-result" hidden aria-live="polite">
+          <div class="est-result-main">
+            <p class="est-result-kicker">예상 참고 매입 시세</p>
+            <p class="est-result-range" id="est-range">약 720만 ~ 860만 원</p>
+            <p class="est-result-meta" id="est-meta"></p>
+            <p class="est-disclaimer">참고 추정 범위이며, 실제 매입가는 전문 감정사 실물 검수 후 확정됩니다.</p>
+          </div>
+          <div class="est-result-cta">
+            <button type="button" class="btn btn-primary btn-lg" id="est-apply-btn">이 시세로 정식 감정 접수하기</button>
+            <p class="est-result-hint">품목 · 브랜드 · 개런티 유무 · 희망 매입가가 접수 폼에 자동 입력됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="hero-band">
       <div class="wrap band-grid">
         <div class="band-item"><span class="band-k">STEP 01</span><span class="band-v">사진 접수 &middot; 고유번호 즉시 발급</span></div>
@@ -126,11 +221,172 @@
     </div>
   </section>
 
+  <!-- CALCULATOR : 위탁 vs 직매입 실수령액 비교 -->
+  <section class="section calculator" id="calculator" aria-labelledby="calculator-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">01 &mdash; CONSIGNMENT VS DIRECT BUY</p>
+        <h2 id="calculator-title" class="section-title">위탁 vs 직매입, <span class="serif">실수령액</span>을 비교해 보세요</h2>
+        <p class="section-desc">예상 판매가를 움직여 보세요. 위탁 수수료와 대기 기간을 떠안는 경우와, 럭셀 직매입으로 바로 현금화하는 경우를 나란히 보여 드립니다.</p>
+      </header>
+
+      <div class="calc-shell reveal">
+        <div class="calc-controls">
+          <div class="calc-amount-block">
+            <label class="calc-label" for="calc-range">내 명품 예상 판매가</label>
+            <div class="calc-amount-row">
+              <div class="input-unit calc-amount-input">
+                <input type="number" id="calc-amount-input" min="50" max="3000" step="10" value="500" inputmode="numeric" aria-label="내 명품 예상 판매가 (만원)">
+                <span>만 원</span>
+              </div>
+              <span class="calc-amount-hint">50만 ~ 3,000만 원</span>
+            </div>
+            <input class="calc-range" type="range" id="calc-range" min="50" max="3000" step="10" value="500" aria-label="내 명품 예상 판매가 슬라이더">
+            <div class="calc-scale" aria-hidden="true"><span>50만</span><span>1,000만</span><span>2,000만</span><span>3,000만</span></div>
+            <div class="calc-quick" role="group" aria-label="빠른 금액 선택">
+              <button type="button" data-amount="100">100만</button>
+              <button type="button" data-amount="500">500만</button>
+              <button type="button" data-amount="1000">1,000만</button>
+              <button type="button" data-amount="2000">2,000만</button>
+            </div>
+          </div>
+
+          <div class="calc-type-block">
+            <span class="calc-label" id="calc-type-label">품목 유형</span>
+            <div class="calc-types" role="group" aria-labelledby="calc-type-label">
+              <button type="button" class="calc-type" data-type="high" aria-pressed="false">초고가 하이엔드</button>
+              <button type="button" class="calc-type is-active" data-type="standard" aria-pressed="true">일반 가방 · 시계 · 주얼리</button>
+              <button type="button" class="calc-type" data-type="apparel" aria-pressed="false">의류 · 잡화</button>
+            </div>
+            <p class="calc-type-note">선택 유형 평균 위탁 수수료 <strong data-out="fee-rate">14.8%</strong> · 예상 대기 <strong data-out="wait">4~8주</strong> 기준</p>
+          </div>
+        </div>
+
+        <div class="calc-cards">
+          <article class="calc-card calc-card-consign" aria-labelledby="consign-card-title">
+            <header class="calc-card-head">
+              <h3 class="calc-card-title" id="consign-card-title">일반 위탁 판매</h3>
+              <span class="calc-card-tag">수수료 · 대기 발생</span>
+            </header>
+            <p class="calc-card-label">예상 실수령액</p>
+            <p class="calc-net" data-out="consign-net">426만 원</p>
+            <dl class="calc-rows">
+              <div><dt>위탁 수수료</dt><dd><span data-out="fee-rate">14.8%</span> &middot; &minus;<span data-out="fee-amount">74만 원</span></dd></div>
+              <div><dt>예상 대기 기간</dt><dd data-out="wait">4~8주</dd></div>
+              <div><dt>입금 시점</dt><dd>판매 성사 후 정산</dd></div>
+            </dl>
+            <p class="calc-card-desc">판매가에서 평균 위탁 수수료를 뺀 금액입니다. 판매될 때까지 기다려야 하고, 그사이 시세 변동과 미판매 가능성이 있습니다.</p>
+          </article>
+
+          <article class="calc-card calc-card-direct" aria-labelledby="direct-card-title">
+            <header class="calc-card-head">
+              <h3 class="calc-card-title" id="direct-card-title">럭셀 직매입</h3>
+              <span class="calc-card-tag">추천 · 빠른 현금화</span>
+            </header>
+            <p class="calc-card-label">기준가 전액 실수령</p>
+            <p class="calc-net" data-out="direct-net">500만 원</p>
+            <dl class="calc-rows">
+              <div><dt>위탁 수수료</dt><dd>0원</dd></div>
+              <div><dt>감정비 · 선비용</dt><dd>0원</dd></div>
+              <div><dt>입금 시점</dt><dd>수락 당일 현금 입금</dd></div>
+            </dl>
+            <p class="calc-card-desc">수수료와 대기 없이 당일 현금으로 정산합니다. 직매입 제안 매입가는 실물 감정 후 확정되며, 위탁 판매가(시세)와는 차이가 있을 수 있습니다.</p>
+          </article>
+        </div>
+
+        <p class="calc-gap"><span data-out="gap-summary">같은 500만 원 기준 — 위탁은 수수료 74만 원 차감 후 4~8주 대기, 럭셀 직매입은 수수료 0원 · 당일 입금.</span></p>
+        <p class="calc-note">※ 본 계산기는 입력하신 금액을 기준가로 위탁 수수료율과 예상 대기 기간만 단순 적용한 <strong>비교 예시</strong>입니다. 위탁 수수료율은 2026년 구구스 공개 위탁 수수료(하이엔드 5.9~7.9% · 일반 14.8% · 의류 13.8~19.8%)의 평균치를 참고했습니다. 실제 위탁 수수료와 대기 기간은 매입처와 품목에 따라 달라지며, 럭셀 직매입 제안가 역시 실물 감정 후 확정됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD : 익명 매입 성사 현황판 -->
+  <section class="section board" id="board" aria-labelledby="board-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">02 &mdash; ANONYMOUS DEAL BOARD</p>
+        <h2 id="board-title" class="section-title">익명 매입 성사 <span class="serif">현황판</span></h2>
+        <p class="section-desc">접수번호와 지역, 품목, 금액대만 익명으로 공개합니다. 지금 어떤 매물이 어느 가격대로 정산되고 있는지 투명하게 확인해 보세요.</p>
+      </header>
+
+      <div class="board-panel reveal">
+        <div class="board-bar">
+          <div class="board-tabs" role="group" aria-label="품목 필터">
+            <button type="button" class="board-tab is-active" data-filter="all" aria-pressed="true">전체</button>
+            <button type="button" class="board-tab" data-filter="bag" aria-pressed="false">가방 · 지갑</button>
+            <button type="button" class="board-tab" data-filter="watch" aria-pressed="false">럭셔리 시계</button>
+            <button type="button" class="board-tab" data-filter="jewelry" aria-pressed="false">파인 주얼리</button>
+          </div>
+          <span class="board-demo-badge">시연 예시 &middot; 정식 오픈 후 실제 진행 건만 익명 공개</span>
+        </div>
+
+        <table class="board-table" id="board-table">
+          <caption class="visually-hidden">익명 매입 성사 현황 (시연 예시)</caption>
+          <thead>
+            <tr>
+              <th scope="col">접수번호</th>
+              <th scope="col">지역</th>
+              <th scope="col">품목 · 브랜드</th>
+              <th scope="col">진행 상태</th>
+              <th scope="col">금액대</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="bag">
+              <td data-label="접수번호"><span class="board-no">LX-2026-0412</span></td>
+              <td data-label="지역">서울 서초구</td>
+              <td data-label="품목 · 브랜드"><span class="board-itemwrap"><span class="board-cat">가방 · 지갑</span><span class="board-item">에*** 버킨 30</span></span></td>
+              <td data-label="진행 상태"><span class="board-status status-done"><i></i>정산 완료</span></td>
+              <td data-label="금액대"><span class="board-amount">1,800만 원대</span></td>
+            </tr>
+            <tr data-cat="watch">
+              <td data-label="접수번호"><span class="board-no">LX-2026-0409</span></td>
+              <td data-label="지역">서울 강남구</td>
+              <td data-label="품목 · 브랜드"><span class="board-itemwrap"><span class="board-cat">럭셔리 시계</span><span class="board-item">롤*** 서브마리너</span></span></td>
+              <td data-label="진행 상태"><span class="board-status status-done"><i></i>정산 완료</span></td>
+              <td data-label="금액대"><span class="board-amount">1,300만 원대</span></td>
+            </tr>
+            <tr data-cat="jewelry">
+              <td data-label="접수번호"><span class="board-no">LX-2026-0405</span></td>
+              <td data-label="지역">경기 성남시 분당구</td>
+              <td data-label="품목 · 브랜드"><span class="board-itemwrap"><span class="board-cat">파인 주얼리</span><span class="board-item">까*** 러브 브레이슬릿</span></span></td>
+              <td data-label="진행 상태"><span class="board-status status-done"><i></i>정산 완료</span></td>
+              <td data-label="금액대"><span class="board-amount">560만 원대</span></td>
+            </tr>
+            <tr data-cat="bag">
+              <td data-label="접수번호"><span class="board-no">LX-2026-0401</span></td>
+              <td data-label="지역">서울 송파구</td>
+              <td data-label="품목 · 브랜드"><span class="board-itemwrap"><span class="board-cat">가방 · 지갑</span><span class="board-item">샤** 클래식 플랩</span></span></td>
+              <td data-label="진행 상태"><span class="board-status status-info"><i></i>감정가 안내 완료</span></td>
+              <td data-label="금액대"><span class="board-amount">780만 원대</span></td>
+            </tr>
+            <tr data-cat="watch">
+              <td data-label="접수번호"><span class="board-no">LX-2026-0396</span></td>
+              <td data-label="지역">서울 용산구</td>
+              <td data-label="품목 · 브랜드"><span class="board-itemwrap"><span class="board-cat">럭셔리 시계</span><span class="board-item">까*** 탱크 머스트</span></span></td>
+              <td data-label="진행 상태"><span class="board-status status-wait"><i></i>방문수거 예정</span></td>
+              <td data-label="금액대"><span class="board-amount">290만 원대</span></td>
+            </tr>
+            <tr data-cat="bag">
+              <td data-label="접수번호"><span class="board-no">LX-2026-0390</span></td>
+              <td data-label="지역">부산 해운대구</td>
+              <td data-label="품목 · 브랜드"><span class="board-itemwrap"><span class="board-cat">가방 · 지갑</span><span class="board-item">루*** 스피디 25</span></span></td>
+              <td data-label="진행 상태"><span class="board-status status-done"><i></i>정산 완료</span></td>
+              <td data-label="금액대"><span class="board-amount">95만 원대</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="board-count" id="board-count" aria-live="polite">전체 6건</p>
+      </div>
+      <p class="footnote reveal">위 현황은 사이트 시연을 위한 예시이며 실제 거래 실적이 아닙니다. 정식 오픈 이후에는 실제 매입 성사 건만 접수번호 · 지역 · 품목 · 금액대를 익명으로 표시해 공개합니다.</p>
+    </div>
+  </section>
+
   <!-- PROCESS -->
   <section class="section process" id="process" aria-labelledby="process-title">
     <div class="wrap">
       <header class="section-head reveal">
-        <p class="eyebrow">01 &mdash; HOW IT WORKS</p>
+        <p class="eyebrow">03 &mdash; HOW IT WORKS</p>
         <h2 id="process-title" class="section-title">접수부터 정산까지, <span class="serif">4단계</span>면 충분합니다</h2>
         <p class="section-desc">복잡한 방문 예약도, 전화 상담도 필요 없습니다. 사진 몇 장으로 접수하면 고유 접수번호가 즉시 발급되고, 이후의 모든 과정은 번호 하나로 추적됩니다.</p>
       </header>
@@ -177,7 +433,7 @@
   <section class="section items" id="items" aria-labelledby="items-title">
     <div class="wrap">
       <header class="section-head items-head reveal">
-        <p class="eyebrow">02 &mdash; ACCEPTED ITEMS</p>
+        <p class="eyebrow">04 &mdash; ACCEPTED ITEMS</p>
         <h2 id="items-title" class="section-title">매입 가능 <span class="serif">품목</span></h2>
         <p class="section-desc">정품 명품 가방부터 럭셔리 시계, 파인 주얼리까지. 아래 네 가지 품목군에 대해 무료로 사전 견적을 접수합니다.</p>
       </header>
@@ -251,7 +507,7 @@
         <img src="assets/img/jewelry.jpg" width="1200" height="1257" alt="흰 배경 위에 놓인 다이아몬드 골드 링" loading="lazy">
       </figure>
       <div class="trust-copy">
-        <p class="eyebrow reveal">03 &mdash; TRUST &amp; TRANSPARENCY</p>
+        <p class="eyebrow reveal">05 &mdash; TRUST &amp; TRANSPARENCY</p>
         <h2 id="trust-title" class="section-title reveal">안심하고 맡길 수 있는<br><span class="serif">세 가지 기준</span></h2>
         <p class="section-desc reveal">럭셀은 판매를 종용하지 않습니다. 비용은 결과를 선택하시기 전까지 발생하지 않으며, 모든 절차는 접수번호 하나로 투명하게 남습니다.</p>
 
@@ -286,7 +542,7 @@
   <section class="section apply" id="apply" aria-labelledby="apply-title">
     <div class="wrap apply-layout">
       <div class="apply-intro reveal">
-        <p class="eyebrow">04 &mdash; APPLY</p>
+        <p class="eyebrow">06 &mdash; APPLY</p>
         <h2 id="apply-title" class="section-title">무료 매입 <span class="serif">접수</span></h2>
         <p class="section-desc">아래 항목을 입력하고 사진을 첨부해 주세요. 접수 즉시 고유 접수번호가 화면에 발급됩니다.</p>
         <ul class="apply-notes">
@@ -301,6 +557,7 @@
       </div>
 
       <form class="apply-form" id="apply-form" novalidate aria-describedby="form-note">
+        <p class="apply-prefill" id="apply-prefill-note" role="status" hidden></p>
         <div class="form-row">
           <div class="field">
             <label for="f-category">품목 <span class="req">필수</span></label>
@@ -378,11 +635,59 @@
     </div>
   </section>
 
+  <!-- ALERT : 희망가 알림 -->
+  <section class="section alert" id="alert" aria-labelledby="alert-title">
+    <div class="wrap alert-layout">
+      <div class="alert-copy reveal">
+        <p class="eyebrow">07 &mdash; PRICE ALERT</p>
+        <h2 id="alert-title" class="section-title">원하는 가격대가 오면<br><span class="serif">메일로 먼저</span> 알려 드릴게요</h2>
+        <p class="section-desc">지금 바로 안 팔아도 괜찮습니다. 원하는 가격대가 오면 메일로 먼저 알려 드릴게요.</p>
+        <ul class="alert-points">
+          <li><strong>관심 품목 · 희망가만</strong> 남겨 주시면 됩니다. 회원가입은 필요 없습니다.</li>
+          <li><strong>희망 가격대에 도달하면</strong> 이메일로 알려 드립니다. 매입을 강요하지 않습니다.</li>
+          <li><strong>언제든지</strong> 수신 해지 · 삭제를 요청할 수 있습니다.</li>
+        </ul>
+      </div>
+
+      <form class="alert-form" id="alert-form" novalidate aria-describedby="alert-note">
+        <div class="field">
+          <label for="a-interest">관심 브랜드 · 품목 <span class="req">필수</span></label>
+          <input type="text" id="a-interest" name="interest" placeholder="예: 샤넬 클래식 플랩 미디움" autocomplete="off" required>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="a-price">희망 매입가 <span class="opt">선택</span></label>
+            <div class="input-unit">
+              <input type="number" id="a-price" name="targetPrice" placeholder="예: 8000000" min="0" step="100000" inputmode="numeric">
+              <span>원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="a-email">이메일 <span class="req">필수</span></label>
+            <input type="email" id="a-email" name="email" placeholder="name@example.com" autocomplete="email" required>
+          </div>
+        </div>
+        <div class="field field-consent">
+          <label class="consent">
+            <input type="checkbox" id="a-consent" name="consent" required>
+            <span>[필수] 개인정보 수집 · 이용에 동의합니다. 희망가 알림 발송 목적으로만 사용하며, 자세한 내용은 <a href="privacy/">개인정보처리방침</a>에서 확인할 수 있습니다.</span>
+          </label>
+        </div>
+
+        <p class="form-error" id="alert-error" role="alert" hidden></p>
+
+        <button class="btn btn-primary btn-block btn-lg" type="submit">알림 신청하기</button>
+        <p class="form-note" id="alert-note">시연 모드 &mdash; 현재 신청 내용은 이 브라우저에만 저장되며 외부로 전송되지 않습니다. 정식 오픈 후 실제 알림 발송으로 전환됩니다.</p>
+        <div class="alert-success" id="alert-success" role="status" hidden></div>
+      </form>
+    </div>
+  </section>
+
   <!-- FAQ -->
   <section class="section faq" id="faq" aria-labelledby="faq-title">
     <div class="wrap faq-wrap">
       <header class="section-head reveal">
-        <p class="eyebrow">05 &mdash; FAQ</p>
+        <p class="eyebrow">08 &mdash; FAQ</p>
         <h2 id="faq-title" class="section-title">자주 묻는 <span class="serif">질문</span></h2>
       </header>
 
@@ -458,6 +763,10 @@
         <p>중고명품 AI 매입 게이트웨이 럭셀.<br>사진 접수부터 방문수거 &middot; 당일 정산까지 투명하게.</p>
       </div>
       <nav class="footer-nav" aria-label="푸터 메뉴">
+        <a href="#estimator">시세 조회</a>
+        <a href="#calculator">실수령액 계산기</a>
+        <a href="#board">매입 현황</a>
+        <a href="#alert">희망가 알림</a>
         <a href="#process">이용 방법</a>
         <a href="#items">매입 가능 품목</a>
         <a href="#trust">안심 기준</a>
