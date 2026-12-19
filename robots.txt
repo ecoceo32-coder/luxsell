@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ecoceo32-coder.github.io/luxsell/sitemap.xml
