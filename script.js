@@ -688,7 +688,7 @@
       mid: mid
     };
 
-    if (estRange) estRange.textContent = "약 " + estFmt(low) + " ~ " + estFmt(high) + " 원";
+    if (estRange) estRange.textContent = "약 " + estFmt(low) + " ~ " + estFmt(high) + "\u00A0원";
     if (estMeta) estMeta.textContent = fullName + " · " + estState.conditionLabel + " · " + estState.guaranteeLabel;
     if (estResult) estResult.hidden = false;
     estClearMsg();
