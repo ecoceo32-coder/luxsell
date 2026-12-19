@@ -39,5 +39,5 @@
 
 ## 주요 페이지
 
-- 홈 / 매입 신청: https://ecoceo32-coder.github.io/luxsell/
-- 개인정보처리방침: https://ecoceo32-coder.github.io/luxsell/privacy/
+- 홈 / 매입 신청: https://luxsell.kr/
+- 개인정보처리방침: https://luxsell.kr/privacy/
