@@ -2176,3 +2176,89 @@ button { font-family: inherit; }
   .lang-globe { display: none; }
   .lang-toggle { padding: 0 7px; }
 }
+
+/* =========================================================
+   다국어 타이포그래피 — JA / ZH 폰트 폴백 및 줄바꿈 보정
+   ========================================================= */
+html[lang="ja"] {
+  --sans: "Noto Sans JP", "Noto Sans KR", "Hiragino Sans", "Yu Gothic", "Meiryo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: "Noto Serif JP", "Noto Serif KR", "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+html[lang="zh-CN"] {
+  --sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: "Noto Serif SC", "Songti SC", "SimSun", "Noto Serif KR", serif;
+}
+html[lang="ja"] body,
+html[lang="zh-CN"] body { letter-spacing: 0; word-break: normal; overflow-wrap: break-word; }
+html[lang="en"] body,
+html[lang="fr"] body,
+html[lang="de"] body,
+html[lang="it"] body { letter-spacing: 0; }
+
+/* 다국어 라벨이 길어질 때 세그먼트 컨트롤이 넘치지 않고 줄바꿈되도록 */
+.seg { height: auto; min-height: 48px; }
+.seg label { white-space: normal; padding: 6px 6px; line-height: 1.25; }
+@media (max-width: 640px) {
+  .est-opts .seg { height: auto; min-height: 46px; }
+  .est-opts .seg label { font-size: 11.5px; padding: 5px 4px; }
+}
+
+/* =========================================================
+   다국어 레이아웃 보정 (EN · JA · ZH · FR · DE · IT)
+   ========================================================= */
+/* 비한국어 헤더: 라벨이 길어 901–1240px 구간은 모바일형 메뉴로 전환 */
+@media (min-width: 901px) and (max-width: 1320px) {
+  html:not([lang="ko"]) .nav { display: none; }
+  html:not([lang="ko"]) .btn-header { display: none; }
+  html:not([lang="ko"]) .nav-toggle { display: block; }
+  html:not([lang="ko"]) .header-inner { gap: 12px; }
+  html:not([lang="ko"]) .lang-switch { margin-left: auto; }
+  html:not([lang="ko"]) .nav-toggle { margin-left: 0; }
+  html:not([lang="ko"]) .site-header.nav-open .nav {
+    display: flex;
+    position: absolute;
+    left: 0; right: 0; top: 78px;
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 32px 20px;
+    box-shadow: 0 24px 40px -30px rgba(17, 24, 39, 0.4);
+  }
+  html:not([lang="ko"]) .site-header.nav-open .nav a {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16px;
+  }
+  html:not([lang="ko"]) .site-header.nav-open .nav a:last-child { border-bottom: none; }
+}
+/* 태블릿 폭(641–900px): 현황판 표가 넘치지 않도록 여백·글자 크기 조정 및 줄바꿈 허용 */
+@media (min-width: 641px) and (max-width: 900px) {
+  .board-table { table-layout: fixed; font-size: 13px; }
+  .board-table th:nth-child(1) { width: 18%; }
+  .board-table th:nth-child(2) { width: 21%; }
+  .board-table th:nth-child(3) { width: 26%; }
+  .board-table th:nth-child(4) { width: 19%; }
+  .board-table th:nth-child(5) { width: 16%; }
+  .board-table thead th { padding: 11px 10px; letter-spacing: 0.03em; white-space: normal; }
+  .board-table tbody td { padding: 13px 10px; word-break: break-word; }
+  .board-status { white-space: normal; }
+  .board-item { font-size: 13px; }
+  .board-no { font-size: 11px; }
+  .board-amount { font-size: 14px; }
+}
+
+/* 계산기 카드 머리글: 긴 다국어 태그가 넘치지 않도록 줄바꿈 허용 */
+.calc-card-head { flex-wrap: wrap; row-gap: 6px; }
+.calc-card-tag { white-space: normal; line-height: 1.4; }
+
+/* 비한국어 히어로 제목 타이포그래피 — 긴 라틴/가나 문자에 맞춘 크기·행간 */
+@media (min-width: 641px) {
+  html:not([lang="ko"]) .hero-title { font-size: clamp(30px, 3vw, 42px); line-height: 1.22; letter-spacing: -0.02em; }
+  html:not([lang="ko"]) .hero-line-2 { font-size: 1.1em; line-height: 1.24; }
+  html[lang="ja"] .hero-title,
+  html[lang="zh-CN"] .hero-title { font-size: clamp(28px, 3.2vw, 44px); letter-spacing: 0; }
+  html[lang="ja"] .hero-line-2,
+  html[lang="zh-CN"] .hero-line-2 { letter-spacing: 0; }
+}

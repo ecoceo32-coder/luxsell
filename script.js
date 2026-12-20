@@ -56,37 +56,79 @@
     navToggle.addEventListener("click", function () {
       var open = header.classList.toggle("nav-open");
       navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-      navToggle.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+      navToggle.setAttribute("aria-label", open ? t("a11y.menuClose") : t("a11y.menuOpen"));
     });
     nav.addEventListener("click", function (e) {
       if (e.target.closest("a")) {
         header.classList.remove("nav-open");
         navToggle.setAttribute("aria-expanded", "false");
-        navToggle.setAttribute("aria-label", "메뉴 열기");
+        navToggle.setAttribute("aria-label", t("a11y.menuOpen"));
       }
     });
   }
 
-  /* ---------- 6개국 언어 선택 (EN·JA·FR·DE·IT 준비중 안내) ---------- */
+  /* =========================================================
+     다국어(i18n) — KO · EN · JA · ZH · FR · DE · IT
+     · 사전: i18n.js (window.LUXSELL_I18N)
+     · HTML: data-i18n / data-i18n-html / data-i18n-attr
+     · 선택 언어: localStorage(luxsell_lang) + URL ?lang=xx
+     ========================================================= */
+  var I18N = window.LUXSELL_I18N || {};
+  var SUPPORTED_LANGS = ["KO", "EN", "JA", "ZH", "FR", "DE", "IT"];
+  var LANG_META = {
+    KO: { name: "한국어", htmlLang: "ko", locale: "ko-KR" },
+    EN: { name: "English", htmlLang: "en", locale: "en-US" },
+    JA: { name: "日本語", htmlLang: "ja", locale: "ja-JP" },
+    ZH: { name: "中文", htmlLang: "zh-CN", locale: "zh-CN" },
+    FR: { name: "Français", htmlLang: "fr", locale: "fr-FR" },
+    DE: { name: "Deutsch", htmlLang: "de", locale: "de-DE" },
+    IT: { name: "Italiano", htmlLang: "it", locale: "it-IT" }
+  };
+  var LANG_STORAGE_KEY = "luxsell_lang";
+  var currentLang = "KO";
+
+  function normalizeLangCode(code) {
+    if (!code) return "";
+    code = String(code).trim().toLowerCase();
+    if (code === "zh" || code === "zh-cn" || code === "zh_cn" || code === "cn") return "ZH";
+    var up = code.toUpperCase();
+    return SUPPORTED_LANGS.indexOf(up) !== -1 ? up : "";
+  }
+  function safeStorageGet(k) {
+    try { return window.localStorage.getItem(k) || ""; } catch (e) { return ""; }
+  }
+  function safeStorageSet(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) {}
+  }
+  function t(key, vars) {
+    var table = I18N[currentLang] || I18N.KO || {};
+    var s = table[key];
+    if (s === undefined || s === null) s = (I18N.KO || {})[key];
+    if (s === undefined || s === null) return "";
+    if (vars) {
+      s = String(s).replace(/\{(\w+)\}/g, function (m, name) {
+        return (vars[name] !== undefined && vars[name] !== null) ? String(vars[name]) : m;
+      });
+    }
+    return s;
+  }
+  function formatNumber(v) {
+    var loc = (LANG_META[currentLang] && LANG_META[currentLang].locale) || "en-US";
+    try { return Number(v).toLocaleString(loc); }
+    catch (e) { return Number(v).toLocaleString("en-US"); }
+  }
+  function formatWon(v) {
+    var n = Math.round(Number(String(v).replace(/[^0-9]/g, "")));
+    if (!n) return "";
+    if (currentLang === "KO") return n.toLocaleString("ko-KR") + "원";
+    return "₩" + formatNumber(n);
+  }
+
   var langSwitch = doc.getElementById("lang-switch");
   var langToggle = doc.getElementById("lang-toggle");
   var langMenu = doc.getElementById("lang-menu");
-  var langToast = doc.getElementById("lang-toast");
-  var langToastText = doc.getElementById("lang-toast-text");
-  var langToastClose = doc.getElementById("lang-toast-close");
-  var langToastTimer = null;
+  var langCurrent = doc.getElementById("lang-current");
 
-  function hideLangToast() {
-    if (langToast) langToast.hidden = true;
-    if (langToastTimer) { window.clearTimeout(langToastTimer); langToastTimer = null; }
-  }
-  function showLangToast(message) {
-    if (!langToast || !langToastText) return;
-    langToastText.textContent = message;
-    langToast.hidden = false;
-    if (langToastTimer) window.clearTimeout(langToastTimer);
-    langToastTimer = window.setTimeout(hideLangToast, 5000);
-  }
   function closeLangMenu(returnFocus) {
     if (!langSwitch || !langToggle || !langMenu) return;
     langSwitch.classList.remove("open");
@@ -100,6 +142,94 @@
     langToggle.setAttribute("aria-expanded", "true");
     langMenu.hidden = false;
   }
+
+  function refreshDynamicText() {
+    // 모바일 메뉴 버튼 라벨
+    if (navToggle && header) {
+      navToggle.setAttribute("aria-label", header.classList.contains("nav-open") ? t("a11y.menuClose") : t("a11y.menuOpen"));
+    }
+    // 시세 조회기: 모델 표시명 · 결과 · 자동입력 안내
+    if (typeof estPopulateModels === "function") {
+      estPopulateModels(true);
+      if (estState && estResult && !estResult.hidden) estCompute(false);
+    }
+    if (typeof refreshApplyPrefillNote === "function") refreshApplyPrefillNote();
+    // 실수령액 계산기
+    if (typeof calcRender === "function") calcRender();
+    // 익명 현황판
+    if (typeof boardFilter === "function") boardFilter(boardState ? boardState.filter : "all");
+    // 접수 완료 모달 요약
+    if (typeof renderReceiptSummary === "function" && lastModalData) renderReceiptSummary(lastModalData);
+    // 희망가 알림 성공 안내
+    if (typeof renderAlertSuccess === "function" && lastAlertData) renderAlertSuccess(lastAlertData);
+    // 열려 있는 FAQ 패널 높이 재계산
+    if (typeof faqButtons !== "undefined" && faqButtons) {
+      faqButtons.forEach(function (btn) {
+        if (btn.getAttribute("aria-expanded") === "true") {
+          var panel = doc.getElementById(btn.getAttribute("aria-controls"));
+          if (panel) panel.style.height = "auto";
+        }
+      });
+    }
+  }
+
+  function setLanguage(code, opts) {
+    var norm = normalizeLangCode(code) || "KO";
+    currentLang = norm;
+    var meta = LANG_META[norm];
+    doc.documentElement.setAttribute("lang", meta.htmlLang);
+    doc.documentElement.setAttribute("data-lang", norm);
+
+    Array.prototype.forEach.call(doc.querySelectorAll("[data-i18n]"), function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll("[data-i18n-html]"), function (el) {
+      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll("[data-i18n-attr]"), function (el) {
+      var spec = el.getAttribute("data-i18n-attr") || "";
+      spec.split(",").forEach(function (pair) {
+        var idx = pair.indexOf(":");
+        if (idx === -1) return;
+        var attr = pair.slice(0, idx).trim();
+        var key = pair.slice(idx + 1).trim();
+        if (attr) el.setAttribute(attr, t(key));
+      });
+    });
+
+    doc.title = t("meta.title");
+
+    // 비한국어 페이지에서는 한글 태그라인이 없는 워드마크 로고를 사용
+    var logoSuffix = norm === "KO" ? "" : "-intl";
+    Array.prototype.forEach.call(doc.querySelectorAll("img.brand-logo, img.footer-logo, img.cta-logo"), function (img) {
+      var m = (img.getAttribute("src") || "").match(/^assets\/img\/(luxsell-logo-(?:light|dark))(-intl)?\.png$/);
+      if (m) img.setAttribute("src", "assets/img/" + m[1] + logoSuffix + ".png");
+    });
+
+    if (langCurrent) langCurrent.textContent = norm;
+    if (langToggle) langToggle.setAttribute("aria-label", t("lang.toggle", { lang: meta.name }));
+    Array.prototype.forEach.call(doc.querySelectorAll(".lang-option"), function (opt) {
+      var active = opt.getAttribute("data-lang") === norm;
+      opt.classList.toggle("is-current", active);
+      opt.setAttribute("aria-checked", active ? "true" : "false");
+    });
+
+    refreshDynamicText();
+
+    if (opts && opts.persist) {
+      safeStorageSet(LANG_STORAGE_KEY, norm);
+      try { safeStorageSet("luxsell_lang_name", meta.name); } catch (e) {}
+    }
+    if (opts && opts.updateUrl) {
+      try {
+        var u = new window.URL(window.location.href);
+        if (norm === "KO") u.searchParams.delete("lang");
+        else u.searchParams.set("lang", norm.toLowerCase());
+        window.history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
+      } catch (e) {}
+    }
+  }
+
   if (langSwitch && langToggle && langMenu) {
     langToggle.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -110,11 +240,8 @@
       var option = e.target.closest(".lang-option");
       if (!option) return;
       var code = option.getAttribute("data-lang");
-      var name = option.getAttribute("data-lang-name");
-      closeLangMenu(false);
-      if (code && code !== "KO") {
-        showLangToast("글로벌 버전(" + name + ") 순차 오픈 예정입니다. 현재는 한국어 버전으로 접수 가능합니다.");
-      }
+      closeLangMenu(true);
+      if (code) setLanguage(code, { persist: true, updateUrl: true });
     });
     doc.addEventListener("click", function (e) {
       if (!langSwitch.classList.contains("open")) return;
@@ -123,9 +250,6 @@
     doc.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && langSwitch.classList.contains("open")) closeLangMenu(true);
     });
-  }
-  if (langToastClose) {
-    langToastClose.addEventListener("click", hideLangToast);
   }
 
   /* ---------- 스크롤 등장 애니메이션 ---------- */
@@ -199,7 +323,7 @@
       img.src = URL.createObjectURL(file);
       var rm = doc.createElement("button");
       rm.type = "button";
-      rm.setAttribute("aria-label", file.name + " 삭제");
+      rm.setAttribute("aria-label", t("apply.photoRemove", { name: file.name }));
       rm.textContent = "\u00d7";
       rm.addEventListener("click", function () {
         selectedFiles.splice(idx, 1);
@@ -361,38 +485,47 @@
     }
   }
 
-  function formatPrice(v) {
-    var n = Number(String(v).replace(/[^0-9]/g, ""));
-    if (!n) return "";
-    return n.toLocaleString("ko-KR") + "원";
+  function formatPrice(v) { return formatWon(v); }
+
+  var lastModalData = null;
+  function localizeOptionValue(group, raw) {
+    var map = {
+      category: { "가방": "apply.opt.bag", "시계": "apply.opt.watch", "주얼리": "apply.opt.jewelry", "의류": "apply.opt.apparel" },
+      guarantee: { "개런티카드 있음": "apply.opt.guarCard", "구성품 일부 있음": "apply.opt.guarPartial", "없음": "apply.opt.guarNone" }
+    };
+    var m = map[group] || {};
+    return m[raw] ? t(m[raw]) : raw;
+  }
+  function renderReceiptSummary(data) {
+    var sum = doc.getElementById("receipt-summary");
+    if (!sum || !data) return;
+    sum.innerHTML = "";
+    var rows = [
+      [t("modal.rowCategory"), localizeOptionValue("category", data.category)],
+      [t("modal.rowBrand"), data.brand],
+      [t("modal.rowPurchased"), data.purchased],
+      [t("modal.rowGuarantee"), localizeOptionValue("guarantee", data.guarantee)],
+      [t("modal.rowPrice"), data.price ? formatPrice(data.price) : t("modal.notGiven")],
+      [t("modal.rowPhotos"), t("modal.photoCount", { n: data.photoCount })],
+      [t("modal.rowEmail"), data.email]
+    ];
+    rows.forEach(function (r) {
+      var dt = doc.createElement("dt");
+      dt.textContent = r[0];
+      var dd = doc.createElement("dd");
+      dd.textContent = r[1];
+      sum.appendChild(dt);
+      sum.appendChild(dd);
+    });
   }
 
   function openModal(data) {
     var modal = doc.getElementById("receipt-modal");
     if (!modal) return;
     var noEl = doc.getElementById("receipt-no");
-    var sum = doc.getElementById("receipt-summary");
+    lastModalData = data;
     if (noEl) noEl.textContent = data.receiptNo;
-    if (sum) {
-      sum.innerHTML = "";
-      var rows = [
-        ["품목", data.category],
-        ["브랜드 · 모델", data.brand],
-        ["구입 연도 · 일자", data.purchased],
-        ["개런티 · 구성품", data.guarantee],
-        ["희망 매입가", data.price ? formatPrice(data.price) : "미기재"],
-        ["사진", data.photoCount + "장"],
-        ["이메일", data.email]
-      ];
-      rows.forEach(function (r) {
-        var dt = doc.createElement("dt");
-        dt.textContent = r[0];
-        var dd = doc.createElement("dd");
-        dd.textContent = r[1];
-        sum.appendChild(dt);
-        sum.appendChild(dd);
-      });
-    }
+    renderReceiptSummary(data);
     modal.hidden = false;
     doc.body.classList.add("modal-open");
     var dialog = modal.querySelector(".modal-dialog");
@@ -424,16 +557,16 @@
       var email = form.elements["email"];
       var consent = form.elements["consent"];
 
-      if (!category.value) { category.classList.add("invalid"); return showError("품목을 선택해 주세요.", category); }
-      if (!brand.value.trim()) { brand.classList.add("invalid"); return showError("브랜드와 모델명을 입력해 주세요.", brand); }
-      if (!purchased.value.trim()) { purchased.classList.add("invalid"); return showError("구입 연도 또는 일자를 입력해 주세요. 모르시면 '미상'으로 적어 주세요.", purchased); }
-      if (!guarantee.value) { guarantee.classList.add("invalid"); return showError("개런티카드·구성품 유무를 선택해 주세요.", guarantee); }
+      if (!category.value) { category.classList.add("invalid"); return showError(t("apply.errCategory"), category); }
+      if (!brand.value.trim()) { brand.classList.add("invalid"); return showError(t("apply.errBrand"), brand); }
+      if (!purchased.value.trim()) { purchased.classList.add("invalid"); return showError(t("apply.errPurchased"), purchased); }
+      if (!guarantee.value) { guarantee.classList.add("invalid"); return showError(t("apply.errGuarantee"), guarantee); }
       if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
         email.classList.add("invalid");
-        return showError("감정 결과를 받으실 이메일을 정확히 입력해 주세요.", email);
+        return showError(t("apply.errEmail"), email);
       }
-      if (!selectedFiles.length) { return showError("사진을 1장 이상 첨부해 주세요."); }
-      if (!consent.checked) { return showError("개인정보 수집·이용에 동의해 주세요.", consent); }
+      if (!selectedFiles.length) { return showError(t("apply.errPhotos")); }
+      if (!consent.checked) { return showError(t("apply.errConsent"), consent); }
 
       var payload = {
         type: "application",
@@ -471,17 +604,17 @@
       }
 
       if (SUBMIT_ENDPOINT) {
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "사진 준비 중..."; }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = t("apply.busyPhotos"); }
         compressPhotos(selectedFiles)
           .then(function (photos) {
             if (!photos.length) {
               var pe = new Error("empty");
-              pe.userMessage = "사진을 읽을 수 없습니다. 다른 사진으로 다시 시도해 주세요.";
+              pe.userMessage = t("apply.errPhotoRead");
               throw pe;
             }
             payload.photos = photos;
             payload.photoCount = photos.length;
-            if (submitBtn) submitBtn.textContent = "접수 중...";
+            if (submitBtn) submitBtn.textContent = t("apply.busySubmit");
             return fetch(SUBMIT_ENDPOINT, {
               method: "POST",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -502,10 +635,10 @@
             estApplied = false;
           })
           .catch(function (err) {
-            showError((err && err.userMessage) || "접수 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+            showError((err && err.userMessage) || t("apply.errSubmit"));
           })
           .finally(function () {
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "무료 매입 접수하기"; }
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t("apply.submit"); }
           });
       } else {
         // 시연 모드: 접수번호 즉시 발급
@@ -699,14 +832,28 @@
     }
   };
 
-  function estFmt(v) { return Number(v).toLocaleString("ko-KR") + "만"; }
+  function estFmt(v) {
+    if (currentLang === "KO") return Number(v).toLocaleString("ko-KR") + "만";
+    return "₩" + formatNumber(Math.round(v * 10000));
+  }
   function estRound(v) {
     if (v >= 500) return Math.round(v / 10) * 10;
     if (v >= 100) return Math.round(v / 5) * 5;
     return Math.round(v);
   }
   function estCondLabel(v) {
-    return { S: "S 미사용급", A: "A 사용감 적음", B: "B 생활기스" }[v] || "A 사용감 적음";
+    if (v === "S") return t("est.condS");
+    if (v === "B") return t("est.condB");
+    return t("est.condA");
+  }
+  function localizeModel(name) {
+    var k = "models." + name;
+    var s = (I18N[currentLang] && I18N[currentLang][k]) || (I18N.KO && I18N.KO[k]);
+    return s || name;
+  }
+  function brandLabel(brand) {
+    var map = { "샤넬": "brand.chanel", "에르메스": "brand.hermes", "루이비통": "brand.lv", "디올": "brand.dior", "롤렉스": "brand.rolex", "까르티에": "brand.cartier", "불가리": "brand.bvlgari", "반클리프": "brand.vca", "기타": "brand.other" };
+    return map[brand] ? t(map[brand]) : brand;
   }
 
   var estForm = doc.getElementById("estimator-form");
@@ -743,8 +890,9 @@
     return (EST_DB[brand] && EST_DB[brand][cat]) || [];
   }
 
-  function estPopulateModels() {
+  function estPopulateModels(keep) {
     if (!estModel) return;
+    var prevValue = keep ? estModel.value : "";
     var brand = estBrand ? estBrand.value : "";
     var cat = estCategory ? estCategory.value : "";
     var list = estGroup(brand, cat);
@@ -754,31 +902,38 @@
     ph.disabled = true;
     ph.selected = true;
     if (!brand) {
-      ph.textContent = "브랜드를 먼저 선택해 주세요";
+      ph.textContent = t("est.modelPhBrand");
       estModel.appendChild(ph);
       estModel.disabled = true;
     } else if (!cat) {
-      ph.textContent = "품목을 먼저 선택해 주세요";
+      ph.textContent = t("est.modelPhCat");
       estModel.appendChild(ph);
       estModel.disabled = true;
     } else {
-      ph.textContent = list.length ? "모델 · 라인 선택" : "모델을 직접 입력해 주세요";
+      ph.textContent = list.length ? t("est.modelPhSelect") : t("est.modelPhCustom");
       estModel.appendChild(ph);
       list.forEach(function (m, i) {
         var o = doc.createElement("option");
         o.value = String(i);
-        o.textContent = m.name;
+        o.textContent = localizeModel(m.name);
         estModel.appendChild(o);
       });
       var customOpt = doc.createElement("option");
       customOpt.value = "__custom__";
-      customOpt.textContent = "목록에 없음 · 직접 입력";
+      customOpt.textContent = t("est.modelOptCustom");
       estModel.appendChild(customOpt);
       estModel.disabled = false;
     }
+    if (keep && prevValue) {
+      var found = false;
+      Array.prototype.forEach.call(estModel.options, function (o) { if (o.value === prevValue) found = true; });
+      if (found) estModel.value = prevValue;
+    }
     if (estCustomField) estCustomField.hidden = !(estModel.value === "__custom__");
-    if (estResult) estResult.hidden = true;
-    estClearMsg();
+    if (!keep) {
+      if (estResult) estResult.hidden = true;
+      estClearMsg();
+    }
   }
 
   function estCompute(showErrors) {
@@ -786,20 +941,20 @@
     var brand = estBrand ? estBrand.value : "";
     var cat = estCategory ? estCategory.value : "";
     var mv = estModel ? estModel.value : "";
-    if (!brand) { if (showErrors) estShowMsg("브랜드를 선택해 주세요.", estBrand); return null; }
-    if (!cat) { if (showErrors) estShowMsg("품목을 선택해 주세요.", estCategory); return null; }
-    if (!mv) { if (showErrors) estShowMsg("모델 · 라인을 선택해 주세요.", estModel); return null; }
+    if (!brand) { if (showErrors) estShowMsg(t("est.errBrand"), estBrand); return null; }
+    if (!cat) { if (showErrors) estShowMsg(t("est.errCategory"), estCategory); return null; }
+    if (!mv) { if (showErrors) estShowMsg(t("est.errModel"), estModel); return null; }
 
     var customName = (estCustom && estCustom.value) ? estCustom.value.trim() : "";
     var entry = null;
     if (mv === "__custom__") {
       var g = EST_CATS[cat].generic;
-      entry = { name: customName || "모델명 미기재", low: g.low, high: g.high };
+      entry = { name: customName || t("est.unnamed"), low: g.low, high: g.high };
     } else {
       var list = estGroup(brand, cat);
       entry = list[Number(mv)] || null;
     }
-    if (!entry) { if (showErrors) estShowMsg("시세 정보를 찾지 못했습니다. 모델을 다시 선택해 주세요.", estModel); return null; }
+    if (!entry) { if (showErrors) estShowMsg(t("est.errNotFound"), estModel); return null; }
 
     var condEl = estForm.querySelector('input[name="est-condition"]:checked');
     var guarEl = estForm.querySelector('input[name="est-guarantee"]:checked');
@@ -813,8 +968,8 @@
     if (high <= low) high = low + (low >= 100 ? 10 : 5);
     var mid = Math.round((low + high) / 2);
 
-    var modelName = (mv === "__custom__") ? (customName || "모델명 미기재") : entry.name;
-    var fullName = (brand === "기타") ? modelName : (brand + " " + modelName);
+    var modelName = localizeModel((mv === "__custom__") ? (customName || t("est.unnamed")) : entry.name);
+    var fullName = (brand === "기타") ? modelName : (brandLabel(brand) + " " + modelName);
 
     estState = {
       brand: brand,
@@ -825,13 +980,13 @@
       condition: cond,
       conditionLabel: estCondLabel(cond),
       guarantee: guar,
-      guaranteeLabel: guar === "y" ? "개런티카드 있음" : "개런티카드 없음",
+      guaranteeLabel: guar === "y" ? t("est.guarYFull") : t("est.guarNFull"),
       low: low,
       high: high,
       mid: mid
     };
 
-    if (estRange) estRange.textContent = "약 " + estFmt(low) + " ~ " + estFmt(high) + "\u00A0원";
+    if (estRange) estRange.textContent = t("est.range", { low: estFmt(low), high: estFmt(high) });
     if (estMeta) estMeta.textContent = fullName + " · " + estState.conditionLabel + " · " + estState.guaranteeLabel;
     if (estResult) estResult.hidden = false;
     estClearMsg();
@@ -897,6 +1052,14 @@
     if (estResult) estResult.hidden = true;
   }
 
+  function refreshApplyPrefillNote() {
+    if (!estApplied || !estState) return;
+    var note = doc.getElementById("apply-prefill-note");
+    if (!note) return;
+    note.textContent = t("apply.prefill", { model: estState.fullName, cond: estState.conditionLabel, guar: estState.guaranteeLabel });
+    note.hidden = false;
+  }
+
   if (estApplyBtn) {
     estApplyBtn.addEventListener("click", function () {
       if (!estState) return;
@@ -920,12 +1083,8 @@
       });
       if (errorBox) { errorBox.hidden = true; errorBox.textContent = ""; }
 
-      var note = doc.getElementById("apply-prefill-note");
-      if (note) {
-        note.textContent = "시세 조회 결과(" + estState.fullName + " · " + estState.conditionLabel + " · " + estState.guaranteeLabel + ")로 품목 · 브랜드 · 개런티 유무 · 희망 매입가를 자동 입력했습니다. 구입 연도와 사진만 추가해 주세요.";
-        note.hidden = false;
-      }
       estApplied = true;
+      refreshApplyPrefillNote();
 
       var target = doc.getElementById("apply");
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -938,9 +1097,9 @@
 
   /* ---------- 2) 위탁 vs 직매입 실수령액 계산기 ---------- */
   var CALC_TYPES = {
-    high:     { rate: 0.079, wait: "8~12주" },
-    standard: { rate: 0.148, wait: "4~8주" },
-    apparel:  { rate: 0.168, wait: "3~6주" }
+    high:     { rate: 0.079, waitKey: "calc.waitHigh" },
+    standard: { rate: 0.148, waitKey: "calc.waitStandard" },
+    apparel:  { rate: 0.168, waitKey: "calc.waitApparel" }
   };
   var calcRange = doc.getElementById("calc-range");
   var calcInput = doc.getElementById("calc-amount-input");
@@ -950,10 +1109,13 @@
 
   function calcFmt(v) {
     var rounded = Math.round(v * 10) / 10;
-    var s = (Math.abs(rounded - Math.round(rounded)) < 0.05) ? String(Math.round(rounded)) : rounded.toFixed(1);
-    var parts = s.split(".");
-    parts[0] = Number(parts[0]).toLocaleString("ko-KR");
-    return parts.join(".") + "만 원";
+    if (currentLang === "KO") {
+      var s = (Math.abs(rounded - Math.round(rounded)) < 0.05) ? String(Math.round(rounded)) : rounded.toFixed(1);
+      var parts = s.split(".");
+      parts[0] = Number(parts[0]).toLocaleString("ko-KR");
+      return parts.join(".") + "만 원";
+    }
+    return "₩" + formatNumber(Math.round(v * 10) * 1000);
   }
 
   function calcSetOut(name, text) {
@@ -964,16 +1126,21 @@
 
   function calcRender() {
     var amount = calcState.amount;
-    var t = CALC_TYPES[calcState.type] || CALC_TYPES.standard;
-    var fee = amount * t.rate;
+    var typeInfo = CALC_TYPES[calcState.type] || CALC_TYPES.standard;
+    var fee = amount * typeInfo.rate;
     var net = amount - fee;
+    var waitText = t(typeInfo.waitKey);
+    var rateText = (typeInfo.rate * 100).toFixed(1) + "%";
+    try {
+      rateText = (typeInfo.rate * 100).toLocaleString(LANG_META[currentLang].locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+    } catch (e) {}
     calcSetOut("amount", calcFmt(amount));
-    calcSetOut("fee-rate", (t.rate * 100).toFixed(1) + "%");
+    calcSetOut("fee-rate", rateText);
     calcSetOut("fee-amount", calcFmt(fee));
     calcSetOut("consign-net", calcFmt(net));
-    calcSetOut("wait", t.wait);
+    calcSetOut("wait", waitText);
     calcSetOut("direct-net", calcFmt(amount));
-    calcSetOut("gap-summary", "같은 " + calcFmt(amount) + " 기준 — 위탁은 수수료 " + calcFmt(fee) + " 차감 후 " + t.wait + " 대기, 럭셀 직매입은 수수료 0원 · 당일 입금.");
+    calcSetOut("gap-summary", t("calc.gapSummary", { amount: calcFmt(amount), fee: calcFmt(fee), wait: waitText }));
     if (calcRange) {
       var pct = ((amount - 50) / (3000 - 50)) * 100;
       calcRange.style.setProperty("--fill", pct.toFixed(2) + "%");
@@ -1027,8 +1194,11 @@
   var boardTabs = Array.prototype.slice.call(doc.querySelectorAll(".board-tab"));
   var boardRows = Array.prototype.slice.call(doc.querySelectorAll("#board-table tbody tr"));
   var boardCount = doc.getElementById("board-count");
+  var boardState = { filter: "all" };
 
   function boardFilter(filter) {
+    filter = filter || "all";
+    boardState.filter = filter;
     var shown = 0;
     var label = "";
     boardRows.forEach(function (tr) {
@@ -1042,7 +1212,11 @@
       btn.setAttribute("aria-pressed", active ? "true" : "false");
       if (active) label = btn.textContent.trim();
     });
-    if (boardCount) boardCount.textContent = (filter === "all" ? "전체 " : label + " ") + shown + "건";
+    if (boardCount) {
+      boardCount.textContent = filter === "all"
+        ? t("board.countAll", { n: shown })
+        : t("board.countCat", { cat: label, n: shown });
+    }
   }
 
   if (boardTabs.length && boardRows.length) {
@@ -1055,6 +1229,24 @@
   var alertForm = doc.getElementById("alert-form");
   var alertError = doc.getElementById("alert-error");
   var alertSuccess = doc.getElementById("alert-success");
+  var lastAlertData = null;
+
+  function renderAlertSuccess(payload) {
+    if (!alertSuccess || !payload) return;
+    alertSuccess.innerHTML = "";
+    var strong = doc.createElement("strong");
+    strong.textContent = t("alert.successTitle");
+    var p1 = doc.createElement("p");
+    var pricePart = payload.targetPrice ? t("alert.successPrice", { price: formatPrice(payload.targetPrice) }) : "";
+    p1.textContent = t("alert.successLine", { interest: payload.interest, pricePart: pricePart, email: payload.email });
+    var p2 = doc.createElement("p");
+    p2.className = "alert-success-note";
+    p2.textContent = t("alert.successNote");
+    alertSuccess.appendChild(strong);
+    alertSuccess.appendChild(p1);
+    alertSuccess.appendChild(p2);
+    alertSuccess.hidden = false;
+  }
 
   function alertClearError() {
     if (alertError) { alertError.hidden = true; alertError.textContent = ""; }
@@ -1083,18 +1275,18 @@
 
       if (!interest.value.trim()) {
         interest.classList.add("invalid");
-        if (alertError) { alertError.textContent = "관심 브랜드 · 품목을 입력해 주세요."; alertError.hidden = false; }
+        if (alertError) { alertError.textContent = t("alert.errInterest"); alertError.hidden = false; }
         interest.focus();
         return;
       }
       if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
         email.classList.add("invalid");
-        if (alertError) { alertError.textContent = "알림을 받으실 이메일을 정확히 입력해 주세요."; alertError.hidden = false; }
+        if (alertError) { alertError.textContent = t("alert.errEmail"); alertError.hidden = false; }
         email.focus();
         return;
       }
       if (!consent.checked) {
-        if (alertError) { alertError.textContent = "개인정보 수집 · 이용에 동의해 주세요."; alertError.hidden = false; }
+        if (alertError) { alertError.textContent = t("alert.errConsent"); alertError.hidden = false; }
         consent.focus();
         return;
       }
@@ -1111,28 +1303,14 @@
       var submitBtn = alertForm.querySelector('button[type="submit"]');
 
       function succeed() {
-        if (alertSuccess) {
-          alertSuccess.innerHTML = "";
-          var strong = doc.createElement("strong");
-          strong.textContent = "알림 신청이 접수되었습니다.";
-          var p1 = doc.createElement("p");
-          p1.textContent = "관심 품목: " + payload.interest
-            + (payload.targetPrice ? " · 희망 매입가: " + formatPrice(payload.targetPrice) : "")
-            + " · 이메일: " + payload.email;
-          var p2 = doc.createElement("p");
-          p2.className = "alert-success-note";
-          p2.textContent = "희망 가격대에 도달하면 입력하신 이메일로 안내드립니다. 수신 해지를 원하시면 info@luxsell.kr로 요청해 주세요.";
-          alertSuccess.appendChild(strong);
-          alertSuccess.appendChild(p1);
-          alertSuccess.appendChild(p2);
-          alertSuccess.hidden = false;
-        }
+        lastAlertData = payload;
+        renderAlertSuccess(payload);
         alertForm.reset();
         if (alertError) { alertError.hidden = true; alertError.textContent = ""; }
       }
 
       if (ALERT_ENDPOINT) {
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "신청 중..."; }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = t("alert.submitting"); }
         fetch(ALERT_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1148,16 +1326,28 @@
             succeed();
           })
           .catch(function (err) {
-            if (alertError) { alertError.textContent = (err && err.userMessage) || "알림 신청 전송에 실패했습니다. 잠시 후 다시 시도해 주세요."; alertError.hidden = false; }
+            if (alertError) { alertError.textContent = (err && err.userMessage) || t("alert.errSubmit"); alertError.hidden = false; }
           })
           .finally(function () {
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "알림 신청하기"; }
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t("alert.submit"); }
           });
       } else {
         rememberDemo("alerts", payload);
         succeed();
       }
     });
+  }
+
+  /* ---------- 초기 언어 적용: URL ?lang= → localStorage(luxsell_lang) → KO ---------- */
+  var initialLangCode = "";
+  try { initialLangCode = normalizeLangCode(new URLSearchParams(window.location.search).get("lang")); } catch (e) {}
+  var storedLangCode = normalizeLangCode(safeStorageGet(LANG_STORAGE_KEY));
+  if (initialLangCode) {
+    setLanguage(initialLangCode, { persist: true, updateUrl: false });
+  } else if (storedLangCode) {
+    setLanguage(storedLangCode, { persist: false, updateUrl: false });
+  } else {
+    setLanguage("KO", { persist: false, updateUrl: false });
   }
 
 })();
