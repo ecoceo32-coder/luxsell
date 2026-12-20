@@ -1,7 +1,7 @@
 /* LUXSELL i18n dictionary — KO · EN · JA · ZH · FR · DE · IT (generated, 402 keys each) */
 window.LUXSELL_I18N = {
  "KO": {
-  "meta.title": "럭셀 LUXSELL | 중고명품 AI 매입 게이트웨이",
+  "meta.title": "글로벌 중고명품 매입 전문 플랫폼 LUXSELL",
   "a11y.skip": "본문 바로가기",
   "nav.estimator": "시세 조회",
   "nav.calculator": "실수령액 계산기",
@@ -10,7 +10,7 @@ window.LUXSELL_I18N = {
   "nav.process": "이용 방법",
   "nav.apply": "매입 신청",
   "cta.freeQuote": "무료 견적 신청",
-  "hero.eyebrow": "AI PRE-CHECK · EXPERT APPRAISAL",
+  "hero.eyebrow": "글로벌 중고명품 매입 전문 플랫폼 LUXSELL",
   "hero.title2": "가장 투명한 매입",
   "hero.ctaApply": "무료 매입 접수하기",
   "hero.ctaEstimate": "내 명품 시세 조회하기",
@@ -251,7 +251,7 @@ window.LUXSELL_I18N = {
   "faq.a4": "시계 · 보석처럼 택배 운송이 제한되거나 고가인 품목은 보험 특송 또는 출장 · 매장 방문으로 안내드립니다. 어떤 방식으로 진행할지는 고객님이 감정가를 확인하고 수락하신 뒤에 정해집니다.",
   "faq.a5": "접수와 감정에 필요한 최소한의 정보(이메일, 품목 정보, 사진)만 수집합니다. 수집한 정보는 접수 확인과 감정 결과 안내 목적으로만 사용하고, 원하시지 않으면 언제든 삭제를 요청하실 수 있습니다. 자세한 사항은 <a href=\"privacy/\">개인정보처리방침</a>을 참고해 주세요.",
   "footer.desc": "중고명품 AI 매입 게이트웨이 럭셀.<br>사진 접수부터 방문수거 · 당일 정산까지 투명하게.",
-  "meta.desc": "럭셀(LUXSELL)은 장롱 속 명품을 사진 몇 장으로 접수하는 중고명품 AI 매입 게이트웨이입니다. AI 1차 사전 판별 후 전문 감정사가 1~2일 내 매입 단가를 제안하고, 수락 시 방문수거와 당일 정산까지 한 번에 처리합니다. 선결제·감정비 0원.",
+  "meta.desc": "글로벌 중고명품 매입 전문 플랫폼 LUXSELL. 장롱 속 명품을 사진 몇 장으로 접수하면 AI 1차 사전 판별 후 전문 감정사가 1~2일 내 매입 단가를 제안하고, 수락 시 방문수거와 당일 정산까지 한 번에 처리합니다. 선결제·감정비 0원.",
   "a11y.brandHome": "럭셀 LUXSELL 홈",
   "img.logoAlt": "LUXSELL 명품 매입 게이트웨이",
   "a11y.mainNav": "주요 메뉴",
@@ -405,8 +405,8 @@ window.LUXSELL_I18N = {
   "models.스카프 · 액세서리": "스카프 · 액세서리"
  },
  "EN": {
-  "meta.title": "LUXSELL | AI-powered pre-owned luxury buyback gateway",
-  "meta.desc": "LUXSELL is an AI-powered gateway for selling pre-owned luxury pieces with just a few photos. After an AI pre-check, certified experts offer a purchase price within 1–2 days. Accept and we handle door-to-door pickup and same-day payment. No upfront payment, no appraisal fee.",
+  "meta.title": "LUXSELL — Global Pre-Owned Luxury Buying Platform",
+  "meta.desc": "LUXSELL — Global Pre-Owned Luxury Buying Platform. Sell pre-owned luxury pieces with just a few photos. After an AI pre-check, certified experts offer a purchase price within 1–2 days. Accept and we handle door-to-door pickup and same-day payment. No upfront payment, no appraisal fee.",
   "a11y.skip": "Skip to content",
   "a11y.brandHome": "LUXSELL home",
   "a11y.mainNav": "Main menu",
@@ -421,7 +421,7 @@ window.LUXSELL_I18N = {
   "nav.process": "How It Works",
   "nav.apply": "Apply",
   "cta.freeQuote": "Free Valuation",
-  "hero.eyebrow": "AI PRE-CHECK · EXPERT APPRAISAL",
+  "hero.eyebrow": "LUXSELL — Global Pre-Owned Luxury Buying Platform",
   "hero.title1": "Luxury in your closet,<br>settled with a few photos",
   "hero.title2": "The most transparent buyback",
   "hero.sub": "After an AI pre-check, certified experts send a purchase offer within 1–2 days.<br class=\"pc-only\"> Accept, and door-to-door pickup is arranged in one step.",
@@ -809,8 +809,8 @@ window.LUXSELL_I18N = {
   "trust.imgAlt": "Diamond gold ring on a white background"
  },
  "JA": {
-  "meta.title": "LUXSELL（ラクセル）｜ラグジュアリー品 AI 買取ゲートウェイ",
-  "meta.desc": "LUXSELL（ラクセル）は、クローゼットのラグジュアリー品を写真数枚で申し込める中古ラグジュアリー AI 買取ゲートウェイです。AI による一次事前判定の後、専門鑑定士が1〜2日以内に買取単価を提示し、ご承諾後は訪問集荷から即日精算まで一貫して対応します。前払い・鑑定料 0円。",
+  "meta.title": "グローバル中古ブランド品買取専門プラットフォーム LUXSELL",
+  "meta.desc": "グローバル中古ブランド品買取専門プラットフォーム LUXSELL。クローゼットのラグジュアリー品を写真数枚で申し込めます。AI による一次事前判定の後、専門鑑定士が1〜2日以内に買取単価を提示し、ご承諾後は訪問集荷から即日精算まで一貫して対応します。前払い・鑑定料 0円。",
   "a11y.skip": "本文へスキップ",
   "a11y.brandHome": "LUXSELL ホーム",
   "a11y.mainNav": "メインメニュー",
@@ -825,7 +825,7 @@ window.LUXSELL_I18N = {
   "nav.process": "ご利用方法",
   "nav.apply": "買取申込",
   "cta.freeQuote": "無料見積り申込",
-  "hero.eyebrow": "AI 事前チェック · 専門鑑定",
+  "hero.eyebrow": "グローバル中古ブランド品買取専門プラットフォーム LUXSELL",
   "hero.title1": "クローゼットのラグジュアリー品を、<br>写真数枚で完結",
   "hero.title2": "最も透明な買取",
   "hero.sub": "AI による一次事前判定の後、審査を通過した専門鑑定士が1〜2日以内に買取単価を提示します。<br class=\"pc-only\"> ご承諾いただければ訪問集荷まで一括対応。",
@@ -1213,8 +1213,8 @@ window.LUXSELL_I18N = {
   "trust.imgAlt": "白い背景に置かれたダイヤモンドのゴールドリング"
  },
  "ZH": {
-  "meta.title": "LUXSELL｜二手奢侈品 AI 回收平台",
-  "meta.desc": "LUXSELL 是一个只需几张照片即可提交申请的二手奢侈品 AI 回收平台。经 AI 初步预检后，专业鉴定师会在 1–2 天内给出回收报价；接受后即可安排上门取件并当日结算。零预付、零鉴定费。",
+  "meta.title": "全球二手奢侈品专业收购平台 LUXSELL",
+  "meta.desc": "全球二手奢侈品专业收购平台 LUXSELL。只需几张照片即可提交申请；经 AI 初步预检后，专业鉴定师会在 1–2 天内给出收购报价，接受后即可安排上门取件并当日结算。零预付、零鉴定费。",
   "a11y.skip": "跳到正文",
   "a11y.brandHome": "LUXSELL 首页",
   "a11y.mainNav": "主导航",
@@ -1229,7 +1229,7 @@ window.LUXSELL_I18N = {
   "nav.process": "服务流程",
   "nav.apply": "回收申请",
   "cta.freeQuote": "免费估价",
-  "hero.eyebrow": "AI 预检 · 专家鉴定",
+  "hero.eyebrow": "全球二手奢侈品专业收购平台 LUXSELL",
   "hero.title1": "衣橱里的奢侈品，<br>几张照片即可搞定",
   "hero.title2": "最透明的回收体验",
   "hero.sub": "经 AI 初步预检后，通过审核的专业鉴定师会在 1–2 天内给出回收报价。<br class=\"pc-only\"> 接受后一站式安排上门取件。",
@@ -1617,8 +1617,8 @@ window.LUXSELL_I18N = {
   "trust.imgAlt": "白色背景上的钻石金戒指"
  },
  "FR": {
-  "meta.title": "LUXSELL | Plateforme de rachat de luxe d'occasion propulsée par l'IA",
-  "meta.desc": "LUXSELL est une passerelle de rachat de pièces de luxe d'occasion : quelques photos suffisent pour soumettre votre demande. Après une pré-vérification par IA, un expert agréé propose un prix de rachat sous 1 à 2 jours. En cas d'acceptation, enlèvement à domicile et règlement le jour même. Aucun frais d'avance, aucune expertise payante.",
+  "meta.title": "LUXSELL — Plateforme mondiale de rachat de luxe d’occasion",
+  "meta.desc": "LUXSELL — Plateforme mondiale de rachat de luxe d’occasion. Quelques photos suffisent pour soumettre votre demande : après une pré-vérification par IA, un expert agréé propose un prix de rachat sous 1 à 2 jours. En cas d’acceptation, enlèvement à domicile et règlement le jour même. Aucun frais d’avance, aucune expertise payante.",
   "a11y.skip": "Aller au contenu",
   "a11y.brandHome": "Accueil LUXSELL",
   "a11y.mainNav": "Menu principal",
@@ -1633,7 +1633,7 @@ window.LUXSELL_I18N = {
   "nav.process": "Fonctionnement",
   "nav.apply": "Demander",
   "cta.freeQuote": "Devis gratuit",
-  "hero.eyebrow": "PRÉ-VÉRIFICATION IA · EXPERTISE AGRÉÉE",
+  "hero.eyebrow": "LUXSELL — Plateforme mondiale de rachat de luxe d’occasion",
   "hero.title1": "Le luxe de votre dressing,<br>réglé en quelques photos",
   "hero.title2": "Le rachat le plus transparent",
   "hero.sub": "Après une pré-vérification par IA, des experts agréés proposent un prix de rachat sous 1 à 2 jours.<br class=\"pc-only\"> Acceptez, et l'enlèvement à domicile est organisé en une seule étape.",
@@ -2021,8 +2021,8 @@ window.LUXSELL_I18N = {
   "trust.imgAlt": "Bague en or sertie de diamants sur fond blanc"
  },
  "DE": {
-  "meta.title": "LUXSELL | Ankaufplattform für gebrauchte Luxusartikel mit KI-Vorprüfung",
-  "meta.desc": "LUXSELL ist eine Ankaufplattform für gebrauchte Luxusartikel: Sie reichen Ihre Stücke mit wenigen Fotos ein. Nach einer KI-Vorprüfung nennt ein zertifizierter Experte innerhalb von 1–2 Tagen einen Ankaufspreis. Bei Annahme organisieren wir die Abholung und zahlen noch am selben Tag aus. Keine Vorauszahlung, keine Gutachtergebühr.",
+  "meta.title": "LUXSELL — Globale Plattform für den Ankauf von Luxusartikeln aus zweiter Hand",
+  "meta.desc": "LUXSELL — Globale Plattform für den Ankauf von Luxusartikeln aus zweiter Hand. Reichen Sie Ihre Stücke mit wenigen Fotos ein: Nach einer KI-Vorprüfung nennt ein zertifizierter Experte innerhalb von 1–2 Tagen einen Ankaufspreis. Bei Annahme organisieren wir die Abholung und zahlen noch am selben Tag aus. Keine Vorauszahlung, keine Gutachtergebühr.",
   "a11y.skip": "Zum Inhalt springen",
   "a11y.brandHome": "LUXSELL Startseite",
   "a11y.mainNav": "Hauptmenü",
@@ -2037,7 +2037,7 @@ window.LUXSELL_I18N = {
   "nav.process": "Ablauf",
   "nav.apply": "Anfragen",
   "cta.freeQuote": "Gratis-Bewertung",
-  "hero.eyebrow": "KI-VORPRÜFUNG · EXPERTENBEWERTUNG",
+  "hero.eyebrow": "LUXSELL — Globale Plattform für den Ankauf von Luxusartikeln aus zweiter Hand",
   "hero.title1": "Luxus im Kleiderschrank –<br>mit wenigen Fotos erledigt",
   "hero.title2": "Der transparenteste Ankauf",
   "hero.sub": "Nach einer KI-Vorprüfung nennt ein zertifizierter Experte innerhalb von 1–2 Tagen einen Ankaufspreis.<br class=\"pc-only\"> Bei Annahme organisieren wir die Abholung in einem Schritt.",
@@ -2425,8 +2425,8 @@ window.LUXSELL_I18N = {
   "trust.imgAlt": "Goldener Diamantring auf weißem Hintergrund"
  },
  "IT": {
-  "meta.title": "LUXSELL | Piattaforma di acquisto di beni di lusso usati con verifica IA",
-  "meta.desc": "LUXSELL è una piattaforma di acquisto di beni di lusso usati: bastano poche foto per inviare la richiesta. Dopo un pre-controllo con IA, un perito certificato propone un prezzo di acquisto entro 1–2 giorni. Se accetti, organizziamo il ritiro a domicilio e il pagamento in giornata. Nessun anticipo, nessun costo di perizia.",
+  "meta.title": "LUXSELL — Piattaforma globale specializzata nell’acquisto di lusso usato",
+  "meta.desc": "LUXSELL — Piattaforma globale specializzata nell’acquisto di lusso usato. Bastano poche foto per inviare la richiesta: dopo un pre-controllo con IA, un perito certificato propone un prezzo di acquisto entro 1–2 giorni. Se accetti, organizziamo il ritiro a domicilio e il pagamento in giornata. Nessun anticipo, nessun costo di perizia.",
   "a11y.skip": "Vai al contenuto",
   "a11y.brandHome": "Home LUXSELL",
   "a11y.mainNav": "Menu principale",
@@ -2441,7 +2441,7 @@ window.LUXSELL_I18N = {
   "nav.process": "Come funziona",
   "nav.apply": "Richiedi",
   "cta.freeQuote": "Valutazione gratuita",
-  "hero.eyebrow": "PRE-CONTROLLO IA · PERIZIA CERTIFICATA",
+  "hero.eyebrow": "LUXSELL — Piattaforma globale specializzata nell’acquisto di lusso usato",
   "hero.title1": "Il lusso del tuo armadio,<br>concluso con poche foto",
   "hero.title2": "L'acquisto più trasparente",
   "hero.sub": "Dopo un pre-controllo con IA, periti certificati propongono un prezzo di acquisto entro 1–2 giorni.<br class=\"pc-only\"> Se accetti, il ritiro a domicilio è organizzato in un solo passaggio.",

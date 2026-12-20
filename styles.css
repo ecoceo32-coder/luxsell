@@ -123,6 +123,20 @@ button { font-family: inherit; }
   flex: 0 0 auto;
 }
 
+/* 히어로 대표 슬로건 배지 — 7개 언어 확정 문구를 대소문자 그대로 표시 */
+.eyebrow.hero-eyebrow {
+  text-transform: none;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--gold-deep);
+}
+html:not([lang="ko"]) .eyebrow.hero-eyebrow { letter-spacing: 0.01em; }
+@media (max-width: 640px) {
+  .eyebrow.hero-eyebrow { font-size: 10.5px; letter-spacing: 0.03em; }
+  html:not([lang="ko"]) .eyebrow.hero-eyebrow { font-size: 10px; letter-spacing: 0; }
+}
+
 .section { padding: 120px 0; }
 
 .section-head { max-width: 720px; margin-bottom: 64px; }
