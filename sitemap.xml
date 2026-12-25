@@ -14,8 +14,14 @@
   </url>
   <url>
     <loc>https://luxsell.kr/blog/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://luxsell.kr/blog/luxury-watch-jewelry-resale-export-inspection-checklist.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
