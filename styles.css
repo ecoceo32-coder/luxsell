@@ -2229,8 +2229,8 @@ html[lang="it"] body { letter-spacing: 0; }
 /* =========================================================
    다국어 레이아웃 보정 (EN · JA · ZH · FR · DE · IT)
    ========================================================= */
-/* 비한국어 헤더: 라벨이 길어 901–1240px 구간은 모바일형 메뉴로 전환 */
-@media (min-width: 901px) and (max-width: 1240px) {
+/* 비한국어 헤더: 라벨이 길어 901–949px 구간만 모바일형 메뉴로 전환 (950px 이상은 컴팩트 간격으로 전체 메뉴·B2B 버튼 노출) */
+@media (min-width: 901px) and (max-width: 949px) {
   html:not([lang="ko"]) .nav { display: none; }
   html:not([lang="ko"]) .btn-header { display: none; }
   html:not([lang="ko"]) .nav-toggle { display: block; }
