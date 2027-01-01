@@ -170,7 +170,7 @@
 
 <header class="site-header" id="top">
   <div class="header-inner">
-    <a class="brand" href="../" aria-label="럭셀 LUXSELL 홈">
+    <a class="brand" href="/" aria-label="럭셀 LUXSELL 홈">
       <img class="brand-logo" src="../assets/img/luxsell-logo-light.png" alt="LUXSELL — 글로벌 중고명품 B2B 플랫폼" width="1336" height="316">
     </a>
         <nav class="nav" id="primary-nav" aria-label="주요 메뉴">
@@ -202,6 +202,25 @@
       <a class="nav-link" href="../#process">이용 방법</a>
       <a class="nav-link" href="./">블로그</a>
     </nav>
+    <div class="lang-switch" id="lang-switch">
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="언어 선택 (현재 한국어)">
+        <svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M4.6 7.5h14.8"></path><path d="M4.6 16.5h14.8"></path></svg>
+        <span class="lang-current" id="lang-current">KO</span>
+        <svg class="lang-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg>
+      </button>
+      <div class="lang-menu" id="lang-menu" role="menu" aria-labelledby="lang-toggle" hidden>
+        <a class="lang-option is-current" role="menuitemradio" aria-checked="true" href="../" hreflang="ko" data-lang="KO"><span class="lang-opt-code">KO</span> · 한국어</a>
+        <a class="lang-option" role="menuitemradio" aria-checked="false" href="../?lang=en" hreflang="en" data-lang="EN"><span class="lang-opt-code">EN</span> · English</a>
+        <a class="lang-option" role="menuitemradio" aria-checked="false" href="../?lang=ja" hreflang="ja" data-lang="JA"><span class="lang-opt-code">JA</span> · 日本語</a>
+        <a class="lang-option" role="menuitemradio" aria-checked="false" href="../?lang=zh" hreflang="zh-Hans" data-lang="ZH"><span class="lang-opt-code">ZH</span> · 中文</a>
+        <a class="lang-option" role="menuitemradio" aria-checked="false" href="../?lang=zh-tw" hreflang="zh-Hant" data-lang="ZH-TW"><span class="lang-opt-code">ZH-TW</span> · 繁體中文</a>
+        <a class="lang-option" role="menuitemradio" aria-checked="false" href="../?lang=es" hreflang="es" data-lang="ES"><span class="lang-opt-code">ES</span> · Español</a>
+        <a class="lang-option" role="menuitemradio" aria-checked="false" href="../?lang=ar" hreflang="ar" data-lang="AR"><span class="lang-opt-code">AR</span> · العربية</a>
+        <a class="lang-option" role="menuitemradio" aria-checked="false" href="../?lang=fr" hreflang="fr" data-lang="FR"><span class="lang-opt-code">FR</span> · Français</a>
+        <a class="lang-option" role="menuitemradio" aria-checked="false" href="../?lang=de" hreflang="de" data-lang="DE"><span class="lang-opt-code">DE</span> · Deutsch</a>
+        <a class="lang-option" role="menuitemradio" aria-checked="false" href="../?lang=it" hreflang="it" data-lang="IT"><span class="lang-opt-code">IT</span> · Italiano</a>
+      </div>
+    </div>
     <a class="btn btn-primary btn-header" href="../#apply">무료 견적 신청</a>
     <button class="nav-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
       <span></span><span></span>
@@ -659,6 +678,36 @@
       }
     });
   }
+})();
+</script>
+
+
+<script>
+/* 블로그 헤더 언어 선택 — 10개 언어. 선택하면 메인 페이지의 /?lang=xx 로 이동합니다. */
+(function () {
+  var sw = document.getElementById("lang-switch");
+  if (!sw) return;
+  var tg = document.getElementById("lang-toggle");
+  var menu = document.getElementById("lang-menu");
+  if (!tg || !menu) return;
+  function closeLang(focus) {
+    sw.classList.remove("open");
+    tg.setAttribute("aria-expanded", "false");
+    menu.hidden = true;
+    if (focus) tg.focus();
+  }
+  tg.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (sw.classList.contains("open")) closeLang(false);
+    else { sw.classList.add("open"); tg.setAttribute("aria-expanded", "true"); menu.hidden = false; }
+  });
+  document.addEventListener("click", function (e) {
+    if (sw.classList.contains("open") && !sw.contains(e.target)) closeLang(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && sw.classList.contains("open")) closeLang(true);
+  });
+  menu.addEventListener("click", function () { closeLang(false); });
 })();
 </script>
 

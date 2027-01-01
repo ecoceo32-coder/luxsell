@@ -67,6 +67,28 @@
     });
   }
 
+  /* ---------- 로고(LUXSELL) 클릭: 항상 페이지 맨 위로 ----------
+     · 헤더가 position: sticky라서 #top 앵커만으로는 스크롤이 움직이지 않는다 → JS로 최상단 이동
+     · 모바일 드로어가 열려 있으면 닫고, 주소창의 #해시도 제거한다 ---------- */
+  var brandHome = doc.querySelector(".site-header .brand");
+  if (brandHome) {
+    brandHome.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (typeof e.button === "number" && e.button !== 0)) return;
+      e.preventDefault();
+      if (header && header.classList.contains("nav-open") && navToggle) {
+        header.classList.remove("nav-open");
+        navToggle.setAttribute("aria-expanded", "false");
+      }
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); }
+      catch (err) { window.scrollTo(0, 0); }
+      try {
+        if (window.history.replaceState) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch (err) {}
+      if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur();
+    });
+  }
+
   /* ---------- 상단 드롭다운: 하위 메뉴 클릭·Esc 시 포커스 해제로 닫기 ---------- */
   if (nav) {
     nav.addEventListener("click", function (e) {
@@ -81,21 +103,25 @@
   });
 
   /* =========================================================
-     다국어(i18n) — KO · EN · JA · ZH · FR · DE · IT
+     다국어(i18n) — KO · EN · JA · ZH · ZH-TW · ES · AR · FR · DE · IT
      · 사전: i18n.js (window.LUXSELL_I18N)
      · HTML: data-i18n / data-i18n-html / data-i18n-attr
      · 선택 언어: localStorage(luxsell_lang) + URL ?lang=xx
+     · AR(아랍어)은 <html dir="rtl">로 전환되고, 전용 CSS가 [dir="rtl"]을 보정합니다.
      ========================================================= */
   var I18N = window.LUXSELL_I18N || {};
-  var SUPPORTED_LANGS = ["KO", "EN", "JA", "ZH", "FR", "DE", "IT"];
+  var SUPPORTED_LANGS = ["KO", "EN", "JA", "ZH", "ZH-TW", "ES", "AR", "FR", "DE", "IT"];
   var LANG_META = {
-    KO: { name: "한국어", htmlLang: "ko", locale: "ko-KR" },
-    EN: { name: "English", htmlLang: "en", locale: "en-US" },
-    JA: { name: "日本語", htmlLang: "ja", locale: "ja-JP" },
-    ZH: { name: "中文", htmlLang: "zh-CN", locale: "zh-CN" },
-    FR: { name: "Français", htmlLang: "fr", locale: "fr-FR" },
-    DE: { name: "Deutsch", htmlLang: "de", locale: "de-DE" },
-    IT: { name: "Italiano", htmlLang: "it", locale: "it-IT" }
+    KO: { name: "한국어", htmlLang: "ko", locale: "ko-KR", dir: "ltr" },
+    EN: { name: "English", htmlLang: "en", locale: "en-US", dir: "ltr" },
+    JA: { name: "日本語", htmlLang: "ja", locale: "ja-JP", dir: "ltr" },
+    ZH: { name: "中文", htmlLang: "zh-CN", locale: "zh-CN", dir: "ltr" },
+    "ZH-TW": { name: "繁體中文", htmlLang: "zh-TW", locale: "zh-TW", dir: "ltr" },
+    ES: { name: "Español", htmlLang: "es", locale: "es-ES", dir: "ltr" },
+    AR: { name: "العربية", htmlLang: "ar", locale: "ar-SA-u-nu-latn", dir: "rtl" },
+    FR: { name: "Français", htmlLang: "fr", locale: "fr-FR", dir: "ltr" },
+    DE: { name: "Deutsch", htmlLang: "de", locale: "de-DE", dir: "ltr" },
+    IT: { name: "Italiano", htmlLang: "it", locale: "it-IT", dir: "ltr" }
   };
   var LANG_STORAGE_KEY = "luxsell_lang";
   var currentLang = "KO";
@@ -103,6 +129,7 @@
   function normalizeLangCode(code) {
     if (!code) return "";
     code = String(code).trim().toLowerCase();
+    if (code === "zh-tw" || code === "zh_tw" || code === "zh-hk" || code === "zh_hk" || code === "zh-hant" || code === "tw" || code === "zh-hant-tw") return "ZH-TW";
     if (code === "zh" || code === "zh-cn" || code === "zh_cn" || code === "cn") return "ZH";
     var up = code.toUpperCase();
     return SUPPORTED_LANGS.indexOf(up) !== -1 ? up : "";
@@ -134,6 +161,7 @@
     var n = Math.round(Number(String(v).replace(/[^0-9]/g, "")));
     if (!n) return "";
     if (currentLang === "KO") return n.toLocaleString("ko-KR") + "원";
+    if (currentLang === "AR") return formatNumber(n) + " وون";
     return "₩" + formatNumber(n);
   }
 
@@ -191,6 +219,7 @@
     currentLang = norm;
     var meta = LANG_META[norm];
     doc.documentElement.setAttribute("lang", meta.htmlLang);
+    doc.documentElement.setAttribute("dir", meta.dir || "ltr");
     doc.documentElement.setAttribute("data-lang", norm);
 
     Array.prototype.forEach.call(doc.querySelectorAll("[data-i18n]"), function (el) {
@@ -847,6 +876,7 @@
 
   function estFmt(v) {
     if (currentLang === "KO") return Number(v).toLocaleString("ko-KR") + "만";
+    if (currentLang === "AR") return formatNumber(Math.round(v * 10000)) + " وون";
     return "₩" + formatNumber(Math.round(v * 10000));
   }
   function estRound(v) {
@@ -1128,6 +1158,7 @@
       parts[0] = Number(parts[0]).toLocaleString("ko-KR");
       return parts.join(".") + "만 원";
     }
+    if (currentLang === "AR") return formatNumber(Math.round(v * 10) * 1000) + " وون";
     return "₩" + formatNumber(Math.round(v * 10) * 1000);
   }
 
@@ -1235,6 +1266,9 @@
     if (currentLang === "KO") return formatNumber(num) + "만 원대";
     if (currentLang === "JA") return formatNumber(num) + "万ウォン台";
     if (currentLang === "ZH") return formatNumber(num) + "万韩元档";
+    if (currentLang === "ZH-TW") return formatNumber(num) + "萬韓元級";
+    if (currentLang === "ES") return valStr.replace(".", ",") + (big ? " M ₩ aprox." : " K ₩ aprox.");
+    if (currentLang === "AR") return valStr + (big ? " مليون وون تقريبًا" : " ألف وون تقريبًا");
     if (currentLang === "DE") return valStr + (big ? " Mio. ₩" : " Tsd. ₩");
     if (currentLang === "FR") return valStr + (big ? " M ₩ env." : " K ₩ env.");
     if (currentLang === "IT") return valStr + (big ? " M ₩ ca." : " K ₩ ca.");
