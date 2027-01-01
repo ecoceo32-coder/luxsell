@@ -67,6 +67,19 @@
     });
   }
 
+  /* ---------- 상단 드롭다운: 하위 메뉴 클릭·Esc 시 포커스 해제로 닫기 ---------- */
+  if (nav) {
+    nav.addEventListener("click", function (e) {
+      var sub = e.target.closest(".nav-menu a");
+      if (sub) sub.blur();
+    });
+  }
+  doc.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var ae = doc.activeElement;
+    if (ae && nav && nav.contains(ae) && ae.blur) ae.blur();
+  });
+
   /* =========================================================
      다국어(i18n) — KO · EN · JA · ZH · FR · DE · IT
      · 사전: i18n.js (window.LUXSELL_I18N)
@@ -1190,39 +1203,203 @@
     calcRender();
   }
 
-  /* ---------- 4) 익명 매입 성사 현황판 ---------- */
+  /* ---------- 4) 익명 매입 현황판 — 시연용 예시 100건 · 10건/페이지 · 10페이지 ---------- */
   var boardTabs = Array.prototype.slice.call(doc.querySelectorAll(".board-tab"));
-  var boardRows = Array.prototype.slice.call(doc.querySelectorAll("#board-table tbody tr"));
+  var boardTbody = doc.querySelector("#board-table tbody");
+  var boardPanel = doc.querySelector(".board-panel");
   var boardCount = doc.getElementById("board-count");
-  var boardState = { filter: "all" };
+  var boardPager = doc.getElementById("board-pager");
+  var BOARD = window.LUXSELL_BOARD || null;
+  var BOARD_PAGE_SIZE = 10;
+  var BOARD_STATUS_CLASS = {
+    review: "status-review", info: "status-info", wait: "status-wait",
+    bought: "status-bought", settle: "status-settle", done: "status-done", export: "status-export"
+  };
+  var boardState = { filter: "all", page: 1 };
 
-  function boardFilter(filter) {
-    filter = filter || "all";
-    boardState.filter = filter;
-    var shown = 0;
-    var label = "";
-    boardRows.forEach(function (tr) {
-      var match = filter === "all" || tr.getAttribute("data-cat") === filter;
-      tr.hidden = !match;
-      if (match) shown += 1;
+  function boardLoc(obj) {
+    if (!obj) return "";
+    var v = obj[currentLang];
+    if (!v) v = obj.EN || obj.KO || "";
+    return v;
+  }
+  function boardMask(name) {
+    if (!name) return "";
+    return name.charAt(0) + "***";
+  }
+  function boardAmount(n) {
+    var num = Number(n) || 0;
+    var big = num >= 100;
+    var val = big ? (num / 100) : (num * 10);
+    var valStr = String(Math.round(val * 10) / 10);
+    if (currentLang === "KO") return formatNumber(num) + "만 원대";
+    if (currentLang === "JA") return formatNumber(num) + "万ウォン台";
+    if (currentLang === "ZH") return formatNumber(num) + "万韩元档";
+    if (currentLang === "DE") return valStr + (big ? " Mio. ₩" : " Tsd. ₩");
+    if (currentLang === "FR") return valStr + (big ? " M ₩ env." : " K ₩ env.");
+    if (currentLang === "IT") return valStr + (big ? " M ₩ ca." : " K ₩ ca.");
+    return "₩" + valStr + (big ? "M range" : "K range");
+  }
+  function boardDate(iso) {
+    return String(iso || "").replace(/-/g, ".");
+  }
+
+  function boardBuildRow(r) {
+    var tr = doc.createElement("tr");
+    tr.setAttribute("data-cat", r.cat);
+
+    function cell(labelKey) {
+      var td = doc.createElement("td");
+      td.setAttribute("data-label", t(labelKey));
+      return td;
+    }
+    function span(cls, text) {
+      var el = doc.createElement("span");
+      el.className = cls;
+      el.textContent = text;
+      return el;
+    }
+
+    var brandName = boardLoc(BOARD.brands[r.brand]);
+    var modelName = boardLoc(BOARD.models[r.model]);
+    var statusLabel = boardLoc(BOARD.statuses[r.status]);
+    var regionName = boardLoc(BOARD.regions[r.region]);
+
+    var tdNo = cell("board.th1");
+    tdNo.appendChild(span("board-no", r.no));
+
+    var tdDate = cell("board.th6");
+    tdDate.appendChild(span("board-date", boardDate(r.date)));
+
+    var tdRegion = cell("board.th2");
+    tdRegion.textContent = regionName;
+
+    var tdItem = cell("board.th3");
+    var itemWrap = doc.createElement("span");
+    itemWrap.className = "board-itemwrap";
+    itemWrap.appendChild(span("board-cat", t("cat." + r.cat)));
+    itemWrap.appendChild(span("board-item", boardMask(brandName) + " " + modelName));
+    tdItem.appendChild(itemWrap);
+
+    var tdStatus = cell("board.th4");
+    var st = doc.createElement("span");
+    st.className = "board-status " + (BOARD_STATUS_CLASS[r.status] || "status-wait");
+    st.appendChild(doc.createElement("i"));
+    st.appendChild(doc.createTextNode(statusLabel));
+    tdStatus.appendChild(st);
+
+    var tdAmount = cell("board.th5");
+    tdAmount.appendChild(span("board-amount", boardAmount(r.amount)));
+
+    tr.appendChild(tdNo);
+    tr.appendChild(tdDate);
+    tr.appendChild(tdRegion);
+    tr.appendChild(tdItem);
+    tr.appendChild(tdStatus);
+    tr.appendChild(tdAmount);
+    return tr;
+  }
+
+  function boardRenderPager(totalPages) {
+    if (!boardPager) return;
+    boardPager.innerHTML = "";
+    if (totalPages <= 1) return;
+
+    function pageBtn(page, cls, text, ariaLabel) {
+      var b = doc.createElement("button");
+      b.type = "button";
+      b.className = "board-page-btn" + (cls ? " " + cls : "");
+      b.setAttribute("data-page", String(page));
+      if (ariaLabel) b.setAttribute("aria-label", ariaLabel);
+      b.textContent = text;
+      return b;
+    }
+
+    var prev = pageBtn(boardState.page - 1, "board-page-nav", "‹ " + t("board.prev"), t("board.prev"));
+    prev.disabled = boardState.page <= 1;
+    boardPager.appendChild(prev);
+
+    for (var p = 1; p <= totalPages; p++) {
+      var isActive = p === boardState.page;
+      var b = pageBtn(p, isActive ? "is-active" : "", String(p), t("board.pageAria", { n: p }));
+      if (isActive) b.setAttribute("aria-current", "page");
+      boardPager.appendChild(b);
+    }
+
+    var next = pageBtn(boardState.page + 1, "board-page-nav", t("board.next") + " ›", t("board.next"));
+    next.disabled = boardState.page >= totalPages;
+    boardPager.appendChild(next);
+  }
+
+  function boardRender() {
+    if (!boardTbody || !BOARD || !BOARD.rows) return;
+    var rows = BOARD.rows.filter(function (r) {
+      return boardState.filter === "all" || r.cat === boardState.filter;
     });
+    var total = rows.length;
+    var pages = Math.max(1, Math.ceil(total / BOARD_PAGE_SIZE));
+    if (boardState.page > pages) boardState.page = pages;
+    if (boardState.page < 1) boardState.page = 1;
+
+    var start = (boardState.page - 1) * BOARD_PAGE_SIZE;
+    var slice = rows.slice(start, start + BOARD_PAGE_SIZE);
+    var frag = doc.createDocumentFragment();
+    slice.forEach(function (r) { frag.appendChild(boardBuildRow(r)); });
+    boardTbody.innerHTML = "";
+    boardTbody.appendChild(frag);
+
+    var label = "";
     boardTabs.forEach(function (btn) {
-      var active = btn.getAttribute("data-filter") === filter;
+      var active = btn.getAttribute("data-filter") === boardState.filter;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
       if (active) label = btn.textContent.trim();
     });
+
     if (boardCount) {
-      boardCount.textContent = filter === "all"
-        ? t("board.countAll", { n: shown })
-        : t("board.countCat", { cat: label, n: shown });
+      var base = boardState.filter === "all"
+        ? t("board.countAll", { n: total })
+        : t("board.countCat", { cat: label, n: total });
+      var range = total
+        ? " · " + t("board.rangeInfo", { from: start + 1, to: start + slice.length, page: boardState.page, total: pages })
+        : "";
+      boardCount.textContent = base + range;
     }
+    boardRenderPager(pages);
   }
 
-  if (boardTabs.length && boardRows.length) {
+  function boardScrollToTop() {
+    if (!boardPanel) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var y = boardPanel.getBoundingClientRect().top + (window.pageYOffset || doc.documentElement.scrollTop || 0) - 92;
+    if (y < 0) y = 0;
+    try { window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" }); }
+    catch (e) { window.scrollTo(0, y); }
+  }
+
+  function boardFilter(filter) {
+    filter = filter || "all";
+    if (filter !== boardState.filter) boardState.page = 1;
+    boardState.filter = filter;
+    boardRender();
+  }
+
+  if (boardTabs.length && BOARD) {
     boardTabs.forEach(function (btn) {
       btn.addEventListener("click", function () { boardFilter(btn.getAttribute("data-filter")); });
     });
+    if (boardPager) {
+      boardPager.addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-page]");
+        if (!b || b.disabled) return;
+        var p = parseInt(b.getAttribute("data-page"), 10);
+        if (!p || p === boardState.page || p < 1) return;
+        boardState.page = p;
+        boardRender();
+        boardScrollToTop();
+      });
+    }
+    boardRender();
   }
 
   /* ---------- 5) 희망가 알림 ---------- */
